@@ -16,7 +16,7 @@ alembic                  # Versionado del esquema de base de datos
 # Autenticación y seguridad
 python-jose[cryptography] # JWT (JSON Web Tokens)
 passlib[bcrypt]           # Hashing de contraseñas con bcrypt
-bcrypt<5                  # passlib 1.7.x no es compatible con bcrypt 5.x
+bcrypt<6                  # passlib 1.7.x no es compatible con bcrypt 5.x
 python-multipart          # Soporte para formularios OAuth2 (login form)
 
 # Configuración
