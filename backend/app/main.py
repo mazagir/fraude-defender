@@ -21,6 +21,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("agielshield")
 
+# --- Sentry (opcional, no-op sin SENTRY_DSN) ---------------------------------
+from app.core.observability import init_sentry  # noqa: E402
+init_sentry()
+
 # ─── Rate Limiter ─────────────────────────────────────────────────────────────
 # Usa la IP del cliente como clave de identificación.
 # Los límites son configurables via variable de entorno RATELIMIT_* en el futuro.
@@ -205,8 +209,8 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
-    # En producción con HTTPS, descomentar:
-    # response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    if settings.ENVIRONMENT == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
 

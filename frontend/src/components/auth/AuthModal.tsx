@@ -17,11 +17,16 @@ export default function AuthModal({ mode, setMode, onClose, onLogin, onRegister,
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nombre, setNombre] = useState('');
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === 'login') onLogin(email, password);
-    else onRegister(nombre, email, password);
+    if (mode === 'login') {
+      onLogin(email, password);
+    } else {
+      if (!aceptaTerminos) return;
+      onRegister(nombre, email, password);
+    }
   };
 
   return (
@@ -90,6 +95,24 @@ export default function AuthModal({ mode, setMode, onClose, onLogin, onRegister,
             {mode === 'register' && <p className="text-[9px] text-slate-500 mt-1 font-mono">Minimo 12 caracteres para mayor seguridad</p>}
           </div>
 
+          {mode === 'register' && (
+            <label className="flex items-start gap-2 text-[10px] text-slate-400 leading-tight cursor-pointer">
+              <input
+                type="checkbox"
+                checked={aceptaTerminos}
+                onChange={(e) => setAceptaTerminos(e.target.checked)}
+                className="mt-0.5 accent-cyan-500"
+                required
+              />
+              <span>
+                Acepto los{' '}
+                <a href="/legal/terminos.html" target="_blank" rel="noreferrer" className="text-cyan-400 underline">términos</a>{' '}
+                y la{' '}
+                <a href="/legal/privacidad.html" target="_blank" rel="noreferrer" className="text-cyan-400 underline">política de privacidad</a>.
+              </span>
+            </label>
+          )}
+
           {error && (
             <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-xl text-xs text-red-400 font-bold flex items-center gap-1.5">
               <FaExclamationTriangle /> {error}
@@ -98,8 +121,8 @@ export default function AuthModal({ mode, setMode, onClose, onLogin, onRegister,
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-slate-950 font-bold text-xs tracking-wider uppercase rounded-xl transition-all cursor-pointer shadow-lg shadow-blue-500/10"
+            disabled={loading || (mode === 'register' && !aceptaTerminos)}
+            className="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-slate-950 font-bold text-xs tracking-wider uppercase rounded-xl transition-all cursor-pointer shadow-lg shadow-blue-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Procesando...' : mode === 'login' ? 'Ingresar al SOC' : 'Registrarme'}
           </button>

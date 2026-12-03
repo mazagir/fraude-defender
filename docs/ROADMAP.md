@@ -1,0 +1,58 @@
+# AgielShield — Roadmap de producto
+
+Este documento ordena el paso de **proyecto académico** a **aplicación oficial usable**.
+Estado base: app desplegada (Vercel + Render free + Supabase), autenticación con JWT,
+MFA, rate limiting, pruebas automatizadas y datos demo.
+
+## Principios
+
+1. **Primero confiar, después agregar funciones.** Sin legal, backups y monitoreo no se
+   invita a usuarios reales.
+2. **Render se mantiene en plan free.** El cold start se mitiga con keep-alive
+   (`.github/workflows/keep-alive.yml`), no con un plan pago.
+3. **Cada fase debe dejar algo verificable**: documento, prueba o métrica.
+
+## Fase 0 — Base para operar (completada en este bloque)
+
+- [x] Documentos legales: privacidad, términos y aviso de resultados orientativos.
+- [x] Aceptación de términos en el registro.
+- [x] Keep-alive de Render y Supabase (GitHub Action cada 10 min).
+- [x] Monitoreo de errores opcional con Sentry (backend y frontend).
+- [x] Migraciones con Alembic (baseline + stamp, sin borrar datos).
+- [x] Guía de entorno staging.
+- [x] `SECURITY.md`, Dependabot y headers de seguridad.
+- [x] Este roadmap.
+
+## Fase 1 — Producto usable (1–3 meses)
+
+- [ ] Onboarding de 3 pasos y modo "no técnico".
+- [ ] PWA instalable / app móvil.
+- [ ] Bot de WhatsApp o Telegram (donde ocurre el fraude).
+- [ ] Extensión de navegador.
+- [ ] Accesibilidad WCAG 2.2 AA.
+- [ ] Multi-idioma español/portugués.
+- [ ] Reportes compartibles.
+
+## Fase 2 — Inteligencia propia (3–6 meses)
+
+- [ ] Feed de reportes verificados LATAM con moderación y reputación.
+- [ ] Deduplicación y anti-spam de reportes comunitarios.
+- [ ] Integraciones: Google Safe Browsing, VirusTotal, URLScan, PhishTank, APWG.
+- [ ] Modelo ML propio con feedback loop y métricas de precisión/falsos positivos.
+- [ ] Catálogo de marcas LATAM ampliado y actualizado.
+
+## Fase 3 — Sostenibilidad y certificaciones (6–12 meses)
+
+- [ ] Modelo de negocio definido (freemium B2C o B2B bancos/telcos).
+- [ ] Métricas de producto y retención.
+- [ ] Dominio y marca propios; publicación en tiendas.
+- [ ] Pruebas E2E con Playwright y evaluación SUS con usuarios reales.
+- [ ] Ruta OWASP ASVS, NIST CSF e ISO 27001.
+- [ ] Pentest antes de apertura pública.
+
+## Decisiones pendientes
+
+- **Público objetivo:** B2C (ciudadanía/comunidad) vs. B2B (bancos/telcos). Cambia el
+  orden de la Fase 1: B2C prioriza WhatsApp; B2B prioriza API/SLA.
+- **Región de Render:** hoy `oregon`; evaluar una región más cercana a LATAM cuando el
+  plan lo permita.

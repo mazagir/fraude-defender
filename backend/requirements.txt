@@ -10,6 +10,9 @@ sqlalchemy
 psycopg2-binary          # Driver PostgreSQL para Supabase, Neon y cualquier PostgreSQL en producción
 psycopg[binary]          # SQLAlchemy 2.1+ usa psycopg3 por defecto en URLs postgresql://
 
+# Migraciones
+alembic                  # Versionado del esquema de base de datos
+
 # Autenticación y seguridad
 python-jose[cryptography] # JWT (JSON Web Tokens)
 passlib[bcrypt]           # Hashing de contraseñas con bcrypt
@@ -26,6 +29,9 @@ email-validator
 
 # Rate limiting
 slowapi                   # Rate limiting para FastAPI basado en limits/limits
+
+# Monitoreo (opcional: no-op si SENTRY_DSN no está definido)
+sentry-sdk
 
 # Cliente HTTP asíncrono (para llamadas a Gemini API)
 httpx
