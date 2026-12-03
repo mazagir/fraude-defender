@@ -20,6 +20,8 @@ MFA, rate limiting, pruebas automatizadas y datos demo.
 - [x] Monitoreo de errores opcional con Sentry (backend y frontend).
 - [x] Migraciones con Alembic (baseline + stamp, sin borrar datos).
 - [x] Guía de entorno staging.
+- [x] Staging local con Docker (`docker-compose.staging.yml`).
+- [x] Backups verificados y restauración probada (`scripts/backup.ps1`, `scripts/restore_test.ps1`).
 - [x] `SECURITY.md`, Dependabot y headers de seguridad.
 - [x] Este roadmap.
 

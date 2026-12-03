@@ -1,5 +1,9 @@
 # Aviso sobre los resultados
 
+**Última actualización:** 3 de diciembre de 2026
+
+> **Lo esencial:** los resultados son orientativos. Un puntaje alto no prueba un delito y uno bajo no garantiza seguridad. Verifica siempre por canales oficiales.
+
 AgielShield entrega **indicadores de riesgo** calculados con señales heurísticas, datos
 públicos y fuentes de inteligencia. Un resultado **no es un veredicto definitivo** ni
 prueba de un delito.

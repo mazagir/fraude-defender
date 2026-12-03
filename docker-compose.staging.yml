@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:17
+    container_name: agielshield-staging-db
+    environment:
+      POSTGRES_DB: agielshield_staging
+      POSTGRES_USER: agielshield
+      POSTGRES_PASSWORD: agielshield_staging_local
+    ports:
+      - "5433:5432"
+    volumes:
+      - agielshield_staging_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agielshield -d agielshield_staging"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agielshield-staging-api
+    env_file:
+      - ./backend/.env.staging
+    environment:
+      ENVIRONMENT: staging
+      DB_PROVIDER: direct
+      DATABASE_URL: postgresql+psycopg://agielshield:agielshield_staging_local@db:5432/agielshield_staging
+      BACKEND_CORS_ORIGINS: http://localhost:5174
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  frontend:
+    image: node:20-alpine
+    container_name: agielshield-staging-web
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - agielshield_staging_node_modules:/app/node_modules
+    ports:
+      - "5174:5173"
+    environment:
+      VITE_API_URL: http://localhost:8001
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  agielshield_staging_pgdata:
+  agielshield_staging_node_modules:

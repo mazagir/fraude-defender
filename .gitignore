@@ -19,3 +19,11 @@ frontend/node_modules/
 frontend/test-results/
 frontend/playwright-report/
 .playwright-cli/
+# Backups locales (nunca commitear)
+backups/
+*.dump
+*.backup
+
+# Entornos locales de staging
+backend/.env.staging
+!backend/.env.staging.example
