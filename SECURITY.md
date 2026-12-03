@@ -2,7 +2,7 @@
 
 ## Reportar una vulnerabilidad
 
-No abras un issue público. Escribe a **mazagiradon@gmail.com** con:
+No abras un issue público. Escribe al canal de seguridad de AgielShield, **mazagiradon@gmail.com**, con:
 
 - Descripción del problema y pasos para reproducirlo.
 - Impacto estimado.

@@ -9,4 +9,4 @@ prueba de un delito.
 - Verifica siempre por canales oficiales y, ante una estafa, reporta a la autoridad
   competente y a tu entidad financiera.
 
-Si detectas un error, repórtalo a **mazagiradon@gmail.com** para revisarlo.
+Si detectas un error, repórtalo al canal oficial de AgielShield: **mazagiradon@gmail.com**.

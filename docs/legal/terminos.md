@@ -2,6 +2,8 @@
 
 **Última actualización:** 3 de diciembre de 2026
 
+> **Lo esencial:** usa AgielShield para protegerte y reportar fraudes. No envíes reportes falsos, no acoses a nadie y no intentes vulnerar la plataforma.
+
 ## 1. Objeto
 
 AgielShield es una plataforma de apoyo para detectar y prevenir fraudes digitales. Al
@@ -48,4 +50,4 @@ Estos términos se rigen por las leyes de la República de Colombia.
 
 ## 9. Contacto
 
-**mazagiradon@gmail.com**
+**Canal oficial de soporte:** mazagiradon@gmail.com
