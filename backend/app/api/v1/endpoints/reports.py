@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -16,6 +18,8 @@ from app.services.reports import (
 from app.main import limiter
 
 router = APIRouter()
+
+logger = logging.getLogger("agielshield.reports")
 
 
 @router.get("", status_code=status.HTTP_200_OK)

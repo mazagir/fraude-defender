@@ -13,6 +13,15 @@ class FraudReport(Base):
     risk_level = Column(String, nullable=False)
     risk_score = Column(Integer, nullable=True)  # Puntuación numérica (0-100)
     malicious_indicators = Column(String, nullable=True)  # Indicadores encontrados (ej: "TLD sospechoso, Duplicado")
+    user_id = Column(Integer, nullable=True, index=True)
+    source = Column(String, nullable=False, server_default="web")
+    status = Column(String, nullable=False, server_default="pending", index=True)
+    dedup_hash = Column(String, nullable=True, index=True)
+    report_count = Column(Integer, nullable=False, server_default="1")
+    last_reported_at = Column(DateTime(timezone=True), nullable=True)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    verified_by = Column(String, nullable=True)
+    moderation_note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 class User(Base):

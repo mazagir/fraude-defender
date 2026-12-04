@@ -18,6 +18,10 @@ class FraudReportResponse(BaseModel):
     risk_level: str
     risk_score: Optional[int] = None
     malicious_indicators: Optional[str] = None
+    status: str = "pending"
+    source: str = "web"
+    report_count: int = 1
+    last_reported_at: Optional[datetime] = None
     created_at: datetime
 
     class Config:

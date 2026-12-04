@@ -38,7 +38,7 @@ MFA, rate limiting, pruebas automatizadas y datos demo.
 ## Fase 2 — Inteligencia propia (3–6 meses)
 
 - [ ] Feed de reportes verificados LATAM con moderación y reputación.
-- [ ] Deduplicación y anti-spam de reportes comunitarios.
+- [x] Deduplicación y anti-spam de reportes comunitarios.
 - [ ] Integraciones: Google Safe Browsing, VirusTotal, URLScan, PhishTank, APWG.
 - [ ] Modelo ML propio con feedback loop y métricas de precisión/falsos positivos.
 - [ ] Catálogo de marcas LATAM ampliado y actualizado.

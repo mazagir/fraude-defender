@@ -1,4 +1,7 @@
 import asyncio
+import logging
+from datetime import datetime, timezone
+
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -9,6 +12,12 @@ from app.models.schemas import FraudReportCreate
 from app.services.risk_engine import analizar_riesgo
 from app.services.event_bus import event_bus, build_event
 from app.services.masking import enmascarar_reporte_publico
+from app.services.antispam import validar_antispam
+from app.services.dedup import buscar_duplicado, hash_de_reporte, registrar_duplicado
+
+logger = logging.getLogger("agielshield.reports")
+
+FUENTES_REPORTE = {"web", "bot", "extension", "api"}
 
 # Contador de telemetría de contramedidas en memoria
 # Nota: Este contador es per-proceso. En un deploy multi-worker (e.g. Gunicorn),
@@ -41,13 +50,32 @@ def listar_reportes(db: Session, page: int = 1, page_size: int = 50, anonimizado
 
 
 # ─── SERVICIO: CREAR UN NUEVO REPORTE ────────────────────────────────────
-def crear_reporte(reporte_in: FraudReportCreate, db: Session) -> FraudReport:
-    """Registra un reporte de fraude con análisis de riesgo automático."""
+def crear_reporte(reporte_in: FraudReportCreate, db: Session, source: str = "web") -> FraudReport:
+    """Registra un reporte de fraude con análisis de riesgo automático.
+
+    Si el IoC principal ya fue reportado dentro de la ventana de deduplicación,
+    incrementa el contador del reporte existente en lugar de crear otra fila.
+    """
     if not reporte_in.phone_number and not reporte_in.bank_account and not reporte_in.domain:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Debe proporcionar al menos un Indicador de Compromiso (Teléfono, Cuenta Bancaria o Dominio)."
         )
+
+    validar_antispam(reporte_in)
+
+    ahora = datetime.now(timezone.utc)
+    dedup_hash = hash_de_reporte(reporte_in)
+
+    if dedup_hash:
+        duplicado = buscar_duplicado(db, dedup_hash, ahora=ahora)
+        if duplicado:
+            logger.info(
+                "Reporte duplicado para IoC %s; se agrega al reporte %s",
+                dedup_hash[:12],
+                duplicado.id,
+            )
+            return registrar_duplicado(db, duplicado, ahora=ahora)
 
     score, level, indicators = analizar_riesgo(
         db=db,
@@ -66,7 +94,12 @@ def crear_reporte(reporte_in: FraudReportCreate, db: Session) -> FraudReport:
         description=reporte_in.description,
         risk_level=risk_level,
         risk_score=score,
-        malicious_indicators=", ".join(indicators) if indicators else "Ninguno"
+        malicious_indicators=", ".join(indicators) if indicators else "Ninguno",
+        source=source if source in FUENTES_REPORTE else "web",
+        status="pending",
+        dedup_hash=dedup_hash,
+        report_count=1,
+        last_reported_at=ahora,
     )
 
     db.add(nuevo_reporte)

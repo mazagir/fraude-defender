@@ -38,25 +38,61 @@ from app.models.db import FraudReport, User, ScanHistory, AuditLog
 
 
 def _run_migrations() -> None:
-    """Migración automática de columnas nuevas al arrancar."""
+    """Migración automática de columnas nuevas al arrancar.
+
+    Es idempotente y acompaña a la migración de Alembic 0002. Se mantiene para
+    que Render (que arranca la app sin ejecutar `alembic upgrade`) no intente
+    leer columnas inexistentes.
+    """
+    columnas_fraude = {
+        "user_id": "INTEGER",
+        "source": "VARCHAR DEFAULT 'web'",
+        "status": "VARCHAR DEFAULT 'pending'",
+        "dedup_hash": "VARCHAR",
+        "report_count": "INTEGER DEFAULT 1",
+        "last_reported_at": "TIMESTAMP",
+        "verified_at": "TIMESTAMP",
+        "verified_by": "VARCHAR",
+        "moderation_note": "TEXT",
+    }
+    indices_fraude = {
+        "ix_fraud_reports_user_id": "user_id",
+        "ix_fraud_reports_status": "status",
+        "ix_fraud_reports_dedup_hash": "dedup_hash",
+    }
     try:
         with engine.connect() as conn:
             db_is_sqlite = "sqlite" in str(engine.url)
             if db_is_sqlite:
                 res = conn.execute(text("PRAGMA table_info(fraud_reports)")).fetchall()
                 columns = [row[1] for row in res]
-                if "risk_score" not in columns:
-                    conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN risk_score INTEGER DEFAULT 0"))
-                if "malicious_indicators" not in columns:
-                    conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN malicious_indicators TEXT DEFAULT ''"))
+                if columns:
+                    if "risk_score" not in columns:
+                        conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN risk_score INTEGER DEFAULT 0"))
+                    if "malicious_indicators" not in columns:
+                        conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN malicious_indicators TEXT DEFAULT ''"))
+                    for nombre, tipo in columnas_fraude.items():
+                        if nombre not in columns:
+                            conn.execute(text(f"ALTER TABLE fraud_reports ADD COLUMN {nombre} {tipo}"))
+                else:
+                    logger.warning("Tabla fraud_reports no existe; se omite migración de columnas.")
+
+                for indice, columna in indices_fraude.items():
+                    conn.execute(text(f"CREATE INDEX IF NOT EXISTS {indice} ON fraud_reports ({columna})"))
+
                 res_users = conn.execute(text("PRAGMA table_info(users)")).fetchall()
                 columns_users = [row[1] for row in res_users]
-                if "rol" not in columns_users:
+                if columns_users and "rol" not in columns_users:
                     conn.execute(text("ALTER TABLE users ADD COLUMN rol VARCHAR DEFAULT 'analista'"))
             else:
                 conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN IF NOT EXISTS risk_score INTEGER DEFAULT 0"))
                 conn.execute(text("ALTER TABLE fraud_reports ADD COLUMN IF NOT EXISTS malicious_indicators TEXT DEFAULT ''"))
+                for nombre, tipo in columnas_fraude.items():
+                    conn.execute(text(f"ALTER TABLE fraud_reports ADD COLUMN IF NOT EXISTS {nombre} {tipo}"))
+                for indice, columna in indices_fraude.items():
+                    conn.execute(text(f"CREATE INDEX IF NOT EXISTS {indice} ON fraud_reports ({columna})"))
                 conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS rol VARCHAR DEFAULT 'analista'"))
+
             conn.commit()
             logger.info("Migración de columnas ejecutada correctamente.")
     except Exception as e:
