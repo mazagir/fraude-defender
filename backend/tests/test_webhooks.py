@@ -75,3 +75,94 @@ class TestWebhookWhatsApp:
             headers={"X-Twilio-Signature": "firma-invalida=="},
         )
         assert resp.status_code == 403
+
+
+class TestWebhookTelegram:
+    def _capturar(self, monkeypatch):
+        import app.api.v1.endpoints.webhooks as wh
+        enviados = []
+
+        async def fake(chat_id, texto):
+            enviados.append((chat_id, texto))
+            return True
+
+        monkeypatch.setattr(wh, "_enviar_telegram", fake)
+        return enviados
+
+    def test_saludo_envia_bienvenida(self, monkeypatch):
+        enviados = self._capturar(monkeypatch)
+        resp = client.post(
+            "/api/v1/webhooks/telegram",
+            json={"message": {"chat": {"id": 123}, "text": "/start"}},
+        )
+        assert resp.status_code == 200
+        assert resp.json() == {"ok": True}
+        assert enviados and enviados[0][0] == 123
+        assert "Bienvenido a AgielShield" in enviados[0][1]
+
+    def test_comando_ayuda(self, monkeypatch):
+        enviados = self._capturar(monkeypatch)
+        resp = client.post(
+            "/api/v1/webhooks/telegram",
+            json={"message": {"chat": {"id": 123}, "text": "ayuda"}},
+        )
+        assert resp.status_code == 200
+        assert "AgielShield Bot" in enviados[0][1]
+
+    def test_analisis_mensaje(self, monkeypatch):
+        enviados = self._capturar(monkeypatch)
+        resp = client.post(
+            "/api/v1/webhooks/telegram",
+            json={"message": {"chat": {"id": 123}, "text": "http://banco-falso.xyz/login verifica tu clave"}},
+        )
+        assert resp.status_code == 200
+        assert "Análisis de riesgo" in enviados[0][1]
+
+    def test_sin_chat_no_envia(self, monkeypatch):
+        enviados = self._capturar(monkeypatch)
+        resp = client.post("/api/v1/webhooks/telegram", json={})
+        assert resp.status_code == 200
+        assert enviados == []
+
+    def test_secreto_invalido_rechazado(self, monkeypatch):
+        monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "secreto_test")
+        resp = client.post(
+            "/api/v1/webhooks/telegram",
+            json={},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "otro"},
+        )
+        assert resp.status_code == 403
+
+    def test_envia_sendmessage_real(self, monkeypatch):
+        import asyncio
+        import httpx
+
+        llamadas = []
+
+        class FakeResponse:
+            status_code = 200
+
+        class FakeClient:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            async def post(self, url, json=None):
+                llamadas.append((url, json))
+                return FakeResponse()
+
+        monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "token_falso_test")
+        monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
+
+        from app.api.v1.endpoints.webhooks import _enviar_telegram
+        ok = asyncio.run(_enviar_telegram(123, "hola"))
+
+        assert ok is True
+        assert llamadas[0][0] == "https://api.telegram.org/bottoken_falso_test/sendMessage"
+        assert llamadas[0][1]["chat_id"] == 123
+        assert llamadas[0][1]["text"] == "hola"

@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import logging
 import os
+import httpx
 
 from fastapi import APIRouter, Form, Request, Response, status
 
@@ -116,3 +117,64 @@ async def whatsapp_webhook(
         respuesta = _format_reply(resultado)
 
     return Response(content=_twiml(respuesta), media_type="application/xml")
+
+
+TELEGRAM_API = "https://api.telegram.org"
+
+
+async def _enviar_telegram(chat_id: int, texto: str) -> bool:
+    """Envía un mensaje vía Telegram Bot API. No-op si falta el token."""
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        logger.warning("TELEGRAM_BOT_TOKEN no configurado: no se envía respuesta.")
+        return False
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(
+                f"{TELEGRAM_API}/bot{token}/sendMessage",
+                json={"chat_id": chat_id, "text": texto[:4000], "disable_web_page_preview": True},
+            )
+        if resp.status_code >= 400:
+            logger.warning("Telegram sendMessage falló: %s", resp.status_code)
+        return resp.status_code < 400
+    except Exception:
+        logger.exception("Error enviando mensaje a Telegram")
+        return False
+
+
+@router.post("/telegram", status_code=status.HTTP_200_OK)
+@limiter.limit("60/minute")
+async def telegram_webhook(request: Request):
+    """Webhook de Telegram Bot API (setWebhook).
+
+    Valida X-Telegram-Bot-Api-Secret-Token si TELEGRAM_WEBHOOK_SECRET está configurado.
+    """
+    secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    if secret:
+        recibido = request.headers.get("x-telegram-bot-api-secret-token", "")
+        if not hmac.compare_digest(recibido, secret):
+            return Response(status_code=status.HTTP_403_FORBIDDEN)
+
+    try:
+        update = await request.json()
+    except Exception:
+        return {"ok": True}
+
+    message = update.get("message") or update.get("edited_message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    texto = str(message.get("text") or "").strip()
+    if not chat_id:
+        return {"ok": True}
+
+    bajo = texto.lower()
+    if not texto or bajo in {"/start", "hola", "menu", "menú"}:
+        respuesta = WELCOME_TEXT
+    elif bajo in {"/help", "ayuda", "help"}:
+        respuesta = HELP_TEXT
+    else:
+        servicio = GeminiService()
+        resultado = await servicio.analizar_sospecha(tipo="whatsapp", contenido=texto[:1500])
+        respuesta = _format_reply(resultado)
+
+    await _enviar_telegram(chat_id, respuesta)
+    return {"ok": True}
