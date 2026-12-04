@@ -9,28 +9,15 @@
 Sin `SENTRY_DSN`, Sentry queda **desactivado** y la app funciona igual. La integración
 está en `backend/app/core/observability.py` y se inicializa en `main.py`.
 
-## Frontend (Sentry) — opcional
+## Frontend (Sentry)
 
-```bash
-cd frontend
-npm install @sentry/react
-```
+1. Crea un proyecto en sentry.io (React / JavaScript).
+2. En Vercel → Project Settings → Environment Variables, agrega `VITE_SENTRY_DSN` en
+   **Preview** y **Production**.
+3. Redeploy del frontend.
 
-En `frontend/src/main.tsx`, antes de renderizar:
-
-```ts
-import * as Sentry from "@sentry/react";
-
-if (import.meta.env.VITE_SENTRY_DSN) {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    environment: import.meta.env.MODE,
-    tracesSampleRate: 0.0,
-  });
-}
-```
-
-Define `VITE_SENTRY_DSN` en Vercel (Preview y Production).
+Sin `VITE_SENTRY_DSN`, Sentry queda **desactivado**. La integración está en
+`frontend/src/services/sentry.ts` y se inicializa en `frontend/src/main.tsx`.
 
 ## Uptime
 
