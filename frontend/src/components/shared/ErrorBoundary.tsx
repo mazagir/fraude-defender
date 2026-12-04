@@ -88,7 +88,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
               Cerrar sesión e ir al inicio
             </button>
           </div>
-          <p className="text-[9px] text-slate-600 font-mono break-all">{this.state.message.slice(0, 140)}</p>
+          <p className="text-[9px] text-slate-400 font-mono break-all">{this.state.message.slice(0, 140)}</p>
         </div>
       </div>
     );

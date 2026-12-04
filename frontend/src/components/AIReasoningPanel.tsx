@@ -67,12 +67,12 @@ export default function AIReasoningPanel({ selectedReport }: AIReasoningPanelPro
             <span className="text-xl font-bold font-mono" style={{ color }}>
               {r.score_riesgo ?? r.risk_score ?? 70}%
             </span>
-            <span className="text-[8px] text-slate-500 uppercase tracking-wider">Confianza</span>
+            <span className="text-[8px] text-slate-400 uppercase tracking-wider">Confianza</span>
           </div>
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] text-slate-500 uppercase tracking-wider font-mono">Indicador Evaluado</div>
+          <div className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Indicador Evaluado</div>
           <div className="text-sm font-bold text-slate-200 truncate mt-0.5">
             {r.dominio ?? r.domain
               ? r.dominio ?? r.domain
@@ -87,7 +87,7 @@ export default function AIReasoningPanel({ selectedReport }: AIReasoningPanelPro
       </div>
 
       <div className="space-y-2 text-xs border-t border-slate-800/50 pt-3">
-        <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold mb-2">Factores de Riesgo Clave</div>
+        <div className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mb-2">Factores de Riesgo Clave</div>
 
         <div className="flex justify-between items-center py-1 border-b border-slate-900">
           <span className="text-slate-400 flex items-center gap-1.5">

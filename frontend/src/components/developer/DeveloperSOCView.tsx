@@ -47,7 +47,7 @@ export default function DeveloperSOCView({
           <div className="flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-[9px] leading-relaxed scrollbar-thin text-slate-400">
             {simulatedLogs.map((log: SimulatedLog) => (
               <div key={log.id} className="flex gap-2 items-start">
-                <span className="text-slate-600">[{log.time}]</span>
+                <span className="text-slate-400">[{log.time}]</span>
                 <span className={`px-1 py-0.2 rounded text-[8px] font-bold font-mono ${
                   log.type === "danger" ? "bg-red-500/10 text-red-400" :
                   log.type === "warning" ? "bg-yellow-500/10 text-yellow-400" :
@@ -73,40 +73,40 @@ export default function DeveloperSOCView({
           {selectedReport ? (
             <div className="space-y-4 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">ID Reporte</span>
+                <span className="text-slate-400">ID Reporte</span>
                 <span className="font-mono font-bold text-slate-300">#{selectedReport.id}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Objetivo Escaneado</span>
+                <span className="text-slate-400">Objetivo Escaneado</span>
                 <span className="font-mono text-cyan-400 font-bold truncate max-w-[180px]">
                   {selectedReport.domain || selectedReport.phone_number || "Múltiple"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Heurística Score</span>
+                <span className="text-slate-400">Heurística Score</span>
                 <span className="font-mono font-bold text-red-400">{selectedReport.risk_score}%</span>
               </div>
               <div>
-                <span className="text-slate-500 block mb-1">Descripción Raw</span>
+                <span className="text-slate-400 block mb-1">Descripción Raw</span>
                 <p className="text-slate-400 italic bg-[#05070c] border border-slate-900 p-2 rounded-xl text-[11px]">
                   "{selectedReport.description}"
                 </p>
               </div>
               <div>
-                <span className="text-slate-500 block mb-1">Indicadores Heurísticos</span>
+                <span className="text-slate-400 block mb-1">Indicadores Heurísticos</span>
                 <p className="text-slate-400 font-mono text-[10px] bg-[#05070c] border border-slate-900 p-2 rounded-xl">
                   {selectedReport.malicious_indicators || "Ninguno"}
                 </p>
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-500 text-xs">
+            <div className="flex-1 flex flex-col items-center justify-center text-center text-slate-400 text-xs">
               <FaBrain size={28} className="mb-2 text-slate-700" />
               Selecciona un IoC de la tabla de la derecha para ver los factores de riesgo de la IA.
             </div>
           )}
 
-          <div className="text-[9px] text-slate-600 font-mono border-t border-slate-900 pt-2 text-center">
+          <div className="text-[9px] text-slate-400 font-mono border-t border-slate-900 pt-2 text-center">
             AgielShield Risk Evaluation Core · v2.0
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function DeveloperSOCView({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
-              <tr className="border-b border-slate-900 text-[10px] text-slate-500 uppercase tracking-widest font-mono">
+              <tr className="border-b border-slate-900 text-[10px] text-slate-400 uppercase tracking-widest font-mono">
                 <th className="py-2.5">ID</th>
                 <th className="py-2.5">Descripción</th>
                 <th className="py-2.5">Teléfono</th>
@@ -137,7 +137,7 @@ export default function DeveloperSOCView({
                   onClick={() => setSelectedReport(r)}
                   className={`hover:bg-slate-900/40 transition-colors cursor-pointer ${selectedReport?.id === r.id ? "bg-slate-900/30" : ""}`}
                 >
-                  <td className="py-3 font-mono text-slate-500">#{r.id}</td>
+                  <td className="py-3 font-mono text-slate-400">#{r.id}</td>
                   <td className="py-3 text-slate-200 max-w-[200px] truncate" title={r.description}>{r.description}</td>
                   <td className="py-3 font-mono text-slate-400">{r.phone_number || "—"}</td>
                   <td className="py-3 font-semibold text-slate-400 truncate max-w-[120px]">{r.domain || "—"}</td>
@@ -156,7 +156,7 @@ export default function DeveloperSOCView({
               ))}
               {reports.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-500 font-mono">
+                  <td colSpan={6} className="py-10 text-center text-slate-400 font-mono">
                     Ningún indicador registrado.
                   </td>
                 </tr>

@@ -118,19 +118,19 @@ export default function LandingView({ onLaunch, onPublicView }: LandingViewProps
           className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-4xl mt-20 border border-slate-800/60 bg-slate-900/30 rounded-2xl p-6 backdrop-blur-sm"
         >
           <div className="text-center py-2">
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Incidentes</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Incidentes</div>
             <div className="text-2xl md:text-3xl font-bold font-mono text-cyan-400 mt-2">{kpis.incidentes}</div>
           </div>
           <div className="text-center py-2 border-y sm:border-y-0 sm:border-x border-slate-800/60">
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">IoCs Activos</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">IoCs Activos</div>
             <div className="text-2xl md:text-3xl font-bold font-mono text-blue-400 mt-2">{kpis.iocs}</div>
           </div>
           <div className="text-center py-2 sm:border-x border-slate-800/60">
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Países</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Países</div>
             <div className="text-2xl md:text-3xl font-bold font-mono text-emerald-400 mt-2">{kpis.paises}</div>
           </div>
           <div className="text-center py-2">
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Usuarios</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Usuarios</div>
             <div className="text-2xl md:text-3xl font-bold font-mono text-purple-400 mt-2">{kpis.usuarios.toLocaleString()}</div>
           </div>
         </motion.div>
@@ -162,7 +162,7 @@ export default function LandingView({ onLaunch, onPublicView }: LandingViewProps
         </div>
       </section>
 
-      <footer className="w-full py-6 text-center text-xs text-slate-600 border-t border-slate-900/80 bg-slate-950">
+      <footer className="w-full py-6 text-center text-xs text-slate-400 border-t border-slate-900/80 bg-slate-950">
         © 2026 AgielShield Threat Intelligence Platform. Reservados todos los derechos. Seguridad de nivel gubernamental.
       </footer>
     </div>

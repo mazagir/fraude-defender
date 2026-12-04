@@ -30,7 +30,7 @@ export default function GuestBanner({ onRegister, onDismiss }: GuestBannerProps)
             className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-slate-950 font-bold text-[10px] uppercase tracking-wide cursor-pointer transition-all hover:from-blue-500 hover:to-cyan-400 shadow-md">
             Registrarme
           </button>
-          <button onClick={onDismiss} className="text-slate-500 hover:text-slate-300 transition-colors cursor-pointer">
+          <button onClick={onDismiss} className="text-slate-400 hover:text-slate-300 transition-colors cursor-pointer">
             <FaTimes size={12} />
           </button>
         </div>

@@ -8,6 +8,8 @@ import UrgencyCTA from "./UrgencyCTA";
 import { trackEvent } from "../../services/analytics";
 import { riskColor } from "../../constants/riskConfig";
 import type { ScanResult } from "../../types";
+import { useI18n } from "../../i18n/LanguageContext";
+import { buildShareUrl } from "../../utils/shareReport";
 
 interface HomeViewProps {
   scanType: string;
@@ -25,6 +27,7 @@ interface HomeViewProps {
   runQuickScan: () => void;
   onRegisterPrompt: () => void;
   token: string | null;
+  simpleMode: boolean;
 }
 
 const GLASS = "bg-[#070911]/60 border border-slate-800/80 backdrop-blur-md shadow-xl shadow-black/20";
@@ -49,32 +52,34 @@ export default function HomeView({
   emailDetails, setEmailDetails,
   selectedQrCase, setSelectedQrCase,
   isScanning, scanLogs, scanResult, setScanResult,
-  runQuickScan, onRegisterPrompt, token,
+  runQuickScan, onRegisterPrompt, token, simpleMode,
 }: HomeViewProps) {
+  const { t } = useI18n();
   const activeAction = actions.find((a) => a.id === scanType)!;
   const [shareStatus, setShareStatus] = useState<"idle" | "copied">("idle");
 
   const handleShareResult = async () => {
     if (!scanResult) return;
     trackEvent("result_shared", { level: scanResult.level, score: scanResult.score, scan_type: scanType });
+        const shareUrl = buildShareUrl(scanResult, scanType);
     const text = [
-      "🛡️ AgielShield — Resultado del análisis",
+      "AgielShield - Resultado del analisis",
       "",
       `Riesgo: ${scanResult.level} (${scanResult.score}%)`,
       `"${scanResult.explanation}"`,
       "",
-      "Verifica tus enlaces y mensajes sospechosos gratis:",
-      window.location.origin,
+      "Ver reporte:",
+      shareUrl,
     ].join("\n");
     try {
       if (navigator.share) {
-        await navigator.share({ title: "AgielShield", text });
+        await navigator.share({ title: "AgielShield", text, url: shareUrl });
       } else {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(shareUrl);
         setShareStatus("copied");
         window.setTimeout(() => setShareStatus("idle"), 2500);
       }
-    } catch { /* el usuario canceló o el navegador bloqueó el acceso */ }
+    } catch { /* cancelado */ }
   };
 
   return (
@@ -82,13 +87,13 @@ export default function HomeView({
       {/* HERO */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-          Protege tus cuentas de{" "}
+          {t("home.hero1")}{" "}
           <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 drop-shadow-md">
-            Estafas y Phishing con IA
+            {t("home.hero2")}
           </span>
         </h1>
         <p className="text-slate-400 text-sm md:text-base font-light leading-relaxed">
-          Analiza gratis enlaces bancarios falsos, extorsiones de WhatsApp, montadeudas y correos sospechosos en segundos con nuestra IA optimizada para fraudes reales en LATAM.
+          {simpleMode ? t("home.simple") : t("home.full")}
         </p>
       </div>
 
@@ -111,7 +116,7 @@ export default function HomeView({
             }`}>
               {action.icon}
             </div>
-            <span className="text-[11px] font-bold tracking-wide leading-tight">{action.label}</span>
+            <span className="text-[11px] font-bold tracking-wide leading-tight">{t(`action.${action.id}`)}</span>
           </button>
         ))}
       </div>
@@ -132,7 +137,7 @@ export default function HomeView({
           {scanType === "email" ? (
             <div className="space-y-3 font-sans">
               <div>
-                <label className="text-[9px] text-slate-500 uppercase tracking-wider font-bold block mb-1.5">Remitente / Email del Emisor</label>
+                <label className="text-[9px] text-slate-400 uppercase tracking-wider font-bold block mb-1.5">Remitente / Email del Emisor</label>
                 <input
                   type="text"
                   placeholder="Ej: alertaseguridad@bancolombia-bloqueo.com"
@@ -143,7 +148,7 @@ export default function HomeView({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[9px] text-slate-500 uppercase tracking-wider font-bold block mb-1.5">Asunto del Correo</label>
+                  <label className="text-[9px] text-slate-400 uppercase tracking-wider font-bold block mb-1.5">Asunto del Correo</label>
                   <input
                     type="text"
                     placeholder="Ej: SUSPENSIÓN INMEDIATA DE CUENTA"
@@ -153,7 +158,7 @@ export default function HomeView({
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] text-slate-500 uppercase tracking-wider font-bold block mb-1.5">Cuerpo / Texto del Correo</label>
+                  <label className="text-[9px] text-slate-400 uppercase tracking-wider font-bold block mb-1.5">Cuerpo / Texto del Correo</label>
                   <input
                     type="text"
                     placeholder="Ej: Hemos detectado actividad sospechosa..."
@@ -166,7 +171,7 @@ export default function HomeView({
             </div>
           ) : scanType === "qr" ? (
             <div className="space-y-4">
-              <label className="text-[9px] text-slate-500 uppercase tracking-wider font-bold block mb-1">Selecciona un escenario de código QR fraudulento a escanear</label>
+              <label className="text-[9px] text-slate-400 uppercase tracking-wider font-bold block mb-1">Selecciona un escenario de código QR fraudulento a escanear</label>
               <select
                 value={selectedQrCase}
                 onChange={(e) => setSelectedQrCase(e.target.value)}
@@ -177,8 +182,8 @@ export default function HomeView({
                   <option key={i} value={c.value}>{c.label}</option>
                 ))}
               </select>
-              <div className="border-2 border-dashed border-slate-700/80 rounded-2xl py-8 flex flex-col items-center justify-center text-slate-500 text-center cursor-pointer hover:border-cyan-500/30 transition-all hover:bg-cyan-500/5">
-                <FaQrcode className="text-4xl mb-2 text-slate-600" />
+              <div className="border-2 border-dashed border-slate-700/80 rounded-2xl py-8 flex flex-col items-center justify-center text-slate-400 text-center cursor-pointer hover:border-cyan-500/30 transition-all hover:bg-cyan-500/5">
+                <FaQrcode className="text-4xl mb-2 text-slate-400" />
                 <span className="text-xs">O sube una captura de pantalla del código QR para decodificarlo</span>
               </div>
             </div>
@@ -189,9 +194,9 @@ export default function HomeView({
                 placeholder={activeAction.placeholder}
                 value={scanInput}
                 onChange={(e) => setScanInput(e.target.value)}
-                className="w-full bg-[#05070c] border border-slate-700/80 rounded-2xl px-5 py-4 text-xs text-slate-200 outline-none focus:border-cyan-500/50 focus:shadow-[0_0_20px_rgba(6,182,212,0.1)] transition-all font-sans placeholder:text-slate-600 placeholder:text-center leading-relaxed resize-none"
+                className="w-full bg-[#05070c] border border-slate-700/80 rounded-2xl px-5 py-4 text-xs text-slate-200 outline-none focus:border-cyan-500/50 focus:shadow-[0_0_20px_rgba(6,182,212,0.1)] transition-all font-sans placeholder:text-slate-400 placeholder:text-center leading-relaxed resize-none"
               />
-              <div className="absolute right-3 bottom-3 text-[9px] text-slate-600 font-mono pointer-events-none">
+              <div className="absolute right-3 bottom-3 text-[9px] text-slate-400 font-mono pointer-events-none">
                 {scanInput.length} caracteres
               </div>
             </div>
@@ -262,7 +267,7 @@ export default function HomeView({
 
               <div className="flex justify-between items-center border-b border-slate-800 pb-3 gap-3">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                  <FaBrain className="text-cyan-400" /> Evaluación de Riesgo de la IA
+                  <FaBrain className="text-cyan-400" /> {simpleMode ? t("home.result") : t("home.ai")}
                 </h3>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -300,7 +305,7 @@ export default function HomeView({
                     <span className="text-3xl font-extrabold font-mono" style={{ color: riskColor[scanResult.level.toLowerCase()] || riskColor.critical }}>
                       {scanResult.score}%
                     </span>
-                    <span className="text-[9px] text-slate-500 uppercase tracking-widest">Confianza</span>
+                    <span className="text-[9px] text-slate-400 uppercase tracking-widest">Confianza</span>
                   </div>
                 </div>
 
@@ -314,7 +319,7 @@ export default function HomeView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-900">
                 <div className="space-y-3">
-                  <h5 className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Indicadores Sospechosos</h5>
+                  <h5 className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Indicadores Sospechosos</h5>
                   <div className="space-y-1.5">
                     {scanResult.indicators.map((ind, idx) => (
                       <div key={idx} className="flex gap-2 text-xs text-slate-300 items-start">
@@ -323,13 +328,13 @@ export default function HomeView({
                       </div>
                     ))}
                     {scanResult.indicators.length === 0 && (
-                      <div className="text-xs text-slate-500 italic">No se hallaron amenazas conocidas.</div>
+                      <div className="text-xs text-slate-400 italic">No se hallaron amenazas conocidas.</div>
                     )}
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <h5 className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Recomendaciones del SOC</h5>
+                  <h5 className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Recomendaciones del SOC</h5>
                   <div className="space-y-1.5">
                     {scanResult.recommendations.map((rec, idx) => (
                       <div key={idx} className="flex gap-2 text-xs text-slate-300 items-start">

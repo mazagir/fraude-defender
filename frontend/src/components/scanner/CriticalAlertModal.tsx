@@ -9,7 +9,7 @@ interface CriticalAlertModalProps {
 
 export default function CriticalAlertModal({ result, onClose }: CriticalAlertModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Alerta crítica">
       <motion.div
         initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -30,7 +30,7 @@ export default function CriticalAlertModal({ result, onClose }: CriticalAlertMod
                 <p className="text-[10px] text-slate-400 font-mono mt-0.5">Nivel de riesgo: CRÍTICO — Actúa ahora</p>
               </div>
             </div>
-            <button onClick={onClose} className="text-slate-500 hover:text-slate-300 cursor-pointer transition-colors">
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-300 cursor-pointer transition-colors">
               <FaTimes size={14} />
             </button>
           </div>
@@ -52,7 +52,7 @@ export default function CriticalAlertModal({ result, onClose }: CriticalAlertMod
 
           {result.recommendations?.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Acción inmediata</p>
+              <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Acción inmediata</p>
               <div className="bg-slate-900/60 rounded-xl p-3 text-xs text-slate-300 border border-slate-800 flex gap-2">
                 <span className="text-emerald-400 mt-0.5 flex-shrink-0">✓</span>
                 <span>{result.recommendations[0]}</span>

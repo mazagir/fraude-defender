@@ -78,7 +78,7 @@ export default function CommunityView({
       <div className="bg-[#070911]/60 border border-slate-800/80 rounded-3xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-200">Alertas y Mapa de la Comunidad</h2>
-          <p className="text-xs text-slate-500 mt-1">Comparte incidentes sospechosos e investiga amenazas activas en Latinoamérica.</p>
+          <p className="text-xs text-slate-400 mt-1">Comparte incidentes sospechosos e investiga amenazas activas en Latinoamérica.</p>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
@@ -103,7 +103,7 @@ export default function CommunityView({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-[10px] text-slate-500 uppercase tracking-widest font-bold block mb-1">Teléfono Sospechoso</label>
+                  <label className="text-[10px] text-slate-400 uppercase tracking-widest font-bold block mb-1">Teléfono Sospechoso</label>
                   <input
                     placeholder="Ej: +57310..."
                     value={form.phone_number}
@@ -112,7 +112,7 @@ export default function CommunityView({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 uppercase tracking-widest font-bold block mb-1">Dominio / URL</label>
+                  <label className="text-[10px] text-slate-400 uppercase tracking-widest font-bold block mb-1">Dominio / URL</label>
                   <input
                     placeholder="Ej: login-verificacion.click"
                     value={form.domain}
@@ -121,7 +121,7 @@ export default function CommunityView({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 uppercase tracking-widest font-bold block mb-1">Cuenta Recaudo (Bancos)</label>
+                  <label className="text-[10px] text-slate-400 uppercase tracking-widest font-bold block mb-1">Cuenta Recaudo (Bancos)</label>
                   <input
                     placeholder="Ej: Nequi 312..."
                     value={form.bank_account}
@@ -132,7 +132,7 @@ export default function CommunityView({
               </div>
 
               <div>
-                <label className="text-[10px] text-slate-500 uppercase tracking-widest font-bold block mb-1">Descripción de la estafa *</label>
+                <label className="text-[10px] text-slate-400 uppercase tracking-widest font-bold block mb-1">Descripción de la estafa *</label>
                 <textarea
                   rows={3}
                   placeholder="Detalla cómo operan (ej. Amenazan con enviar fotos a mis contactos de WhatsApp si no pago interés)..."
@@ -205,7 +205,7 @@ export default function CommunityView({
             ))}
           </div>
 
-          <div className="text-[10px] text-slate-500 font-mono text-center">
+          <div className="text-[10px] text-slate-400 font-mono text-center">
             Haz clic en un marcador para filtrar datos
           </div>
         </div>
@@ -220,15 +220,15 @@ export default function CommunityView({
 
             <div className="space-y-4">
               <div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest font-mono">Principales Estafas Detectadas</div>
+                <div className="text-[9px] text-slate-400 uppercase tracking-widest font-mono">Principales Estafas Detectadas</div>
                 <div className="text-sm font-bold text-slate-200 mt-1">{latamThreats[selectedCountry]?.threatType || "Sin datos"}</div>
               </div>
               <div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest font-mono">Volumen de Ataques Semanal</div>
+                <div className="text-[9px] text-slate-400 uppercase tracking-widest font-mono">Volumen de Ataques Semanal</div>
                 <div className="text-lg font-mono font-bold text-cyan-400 mt-0.5">{latamThreats[selectedCountry]?.attacks ?? 0} incidentes</div>
               </div>
               <div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest font-mono">Severidad Regional</div>
+                <div className="text-[9px] text-slate-400 uppercase tracking-widest font-mono">Severidad Regional</div>
                 <div className="mt-1">
                   <span className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold ${
                     latamThreats[selectedCountry]?.risk === "Crítico"
@@ -265,7 +265,7 @@ export default function CommunityView({
               </div>
             ))}
             {sortedNumbers.length === 0 && (
-              <div className="py-12 text-center text-slate-600 text-xs italic">Aún no hay reportes suficientes.</div>
+              <div className="py-12 text-center text-slate-400 text-xs italic">Aún no hay reportes suficientes.</div>
             )}
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function CommunityView({
               </div>
             ))}
             {sortedDomains.length === 0 && (
-              <div className="py-12 text-center text-slate-600 text-xs italic">Aún no hay reportes de dominios.</div>
+              <div className="py-12 text-center text-slate-400 text-xs italic">Aún no hay reportes de dominios.</div>
             )}
           </div>
         </div>

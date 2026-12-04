@@ -74,7 +74,7 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
         exit={{ scale: 0.96, opacity: 0 }}
         className="bg-[#070911] border border-slate-800/80 rounded-2xl w-full max-w-lg shadow-2xl relative max-h-[95vh] flex flex-col"
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-500 hover:text-slate-200 transition-colors cursor-pointer text-sm z-10">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer text-sm z-10">
           <FaTimes />
         </button>
 
@@ -82,13 +82,13 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
           <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-lg">🛡️</div>
           <div>
             <h3 className="text-sm font-bold text-slate-200">Registrar Indicador IoC</h3>
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">AgielShield Risk Engine</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">AgielShield Risk Engine</p>
           </div>
         </div>
 
         <div className="p-6 space-y-4 overflow-y-auto shrink">
           <div>
-            <label className="text-[10px] text-slate-500 uppercase tracking-widest font-mono font-bold block mb-1">Descripción del Incidente *</label>
+            <label className="text-[10px] text-slate-400 uppercase tracking-widest font-mono font-bold block mb-1">Descripción del Incidente *</label>
             <textarea
               rows={3}
               placeholder="Ej: Amenazas mediante WhatsApp cobrando cobro abusivo gota a gota..."
@@ -101,7 +101,7 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] text-slate-500 uppercase tracking-widest font-mono font-bold block mb-1">Teléfono Sospechoso</label>
+              <label className="text-[10px] text-slate-400 uppercase tracking-widest font-mono font-bold block mb-1">Teléfono Sospechoso</label>
               <input
                 placeholder="+57312..."
                 value={form.telefono_sospechoso}
@@ -111,7 +111,7 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
               />
             </div>
             <div>
-              <label className="text-[10px] text-slate-500 uppercase tracking-widest font-mono font-bold block mb-1">Dominio / URL</label>
+              <label className="text-[10px] text-slate-400 uppercase tracking-widest font-mono font-bold block mb-1">Dominio / URL</label>
               <input
                 placeholder="ejemplo.xyz"
                 value={form.dominio}
@@ -123,7 +123,7 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
           </div>
 
           <div>
-            <label className="text-[10px] text-slate-500 uppercase tracking-widest font-mono font-bold block mb-1">Banco / Cuenta de Recaudo</label>
+            <label className="text-[10px] text-slate-400 uppercase tracking-widest font-mono font-bold block mb-1">Banco / Cuenta de Recaudo</label>
             <input
               placeholder="Nequi, Daviplata, Bancolombia..."
               value={form.banco_recaudo}
@@ -141,18 +141,18 @@ export default function ReportModal({ onClose, onSubmit }: ReportModalProps) {
             ) : aiScore !== null ? (
               <div className="flex justify-between items-center w-full">
                 <div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-wider font-mono">Evaluación de Riesgo Previa</div>
+                  <div className="text-[9px] text-slate-400 uppercase tracking-wider font-mono">Evaluación de Riesgo Previa</div>
                   <div className="text-xs font-bold text-slate-300 mt-1 flex items-center gap-1.5">
                     Riesgo Detectado: <RiskBadge level={aiLevel} />
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9px] text-slate-500 uppercase tracking-wider font-mono">Puntuación Heurística</div>
+                  <div className="text-[9px] text-slate-400 uppercase tracking-wider font-mono">Puntuación Heurística</div>
                   <div className="text-lg font-bold font-mono text-cyan-400 mt-0.5">{aiScore}/100</div>
                 </div>
               </div>
             ) : (
-              <div className="text-slate-500 text-xs font-mono flex items-center gap-2">
+              <div className="text-slate-400 text-xs font-mono flex items-center gap-2">
                 <FaRobot /> Rellena los datos para activar el pre-análisis de IA.
               </div>
             )}

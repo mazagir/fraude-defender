@@ -49,7 +49,7 @@ export default function ThreatIntelPanel({ intel, loading, error }: ThreatIntelP
               whileHover={{ scale: 1.03, y: -3 }}
               className="bg-[#070911]/70 border border-slate-800/70 rounded-2xl p-5 relative overflow-hidden cursor-default transition-colors hover:border-cyan-500/30 hover:bg-[#070911]/90"
             >
-              <div className="flex items-center justify-between text-slate-500 text-[10px] uppercase tracking-wider font-bold mb-2">
+              <div className="flex items-center justify-between text-slate-400 text-[10px] uppercase tracking-wider font-bold mb-2">
                 <span>{item.label}</span>
                 <span className="text-cyan-400 text-sm">{item.icon}</span>
               </div>
@@ -79,7 +79,7 @@ export default function ThreatIntelPanel({ intel, loading, error }: ThreatIntelP
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800/70">
           <div>
             <h2 className="text-sm font-bold text-slate-100">Threat Intelligence Feed</h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">Eventos derivados de reportes comunitarios y motor heuristico</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Eventos derivados de reportes comunitarios y motor heuristico</p>
           </div>
           <div className="flex items-center gap-2">
             <span className={`w-1.5 h-1.5 rounded-full ${loading ? "bg-yellow-400 animate-pulse" : error ? "bg-red-400" : "bg-emerald-400"}`} />
@@ -98,9 +98,9 @@ export default function ThreatIntelPanel({ intel, loading, error }: ThreatIntelP
               <div className="text-xs text-slate-300 font-semibold truncate">{event.category}</div>
               <div className="min-w-0">
                 <div className="text-xs text-slate-200 truncate font-medium">{event.ioc?.value || event.description}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5 truncate">{event.country} · Score {event.risk_score ?? 0}</div>
+                <div className="text-[10px] text-slate-400 mt-0.5 truncate">{event.country} · Score {event.risk_score ?? 0}</div>
               </div>
-              <time className="text-[10px] text-slate-500 font-mono md:text-right whitespace-nowrap">
+              <time className="text-[10px] text-slate-400 font-mono md:text-right whitespace-nowrap">
                 {new Date(event.timestamp).toLocaleString("es-CO", {
                   day: "2-digit",
                   month: "2-digit",
@@ -111,7 +111,7 @@ export default function ThreatIntelPanel({ intel, loading, error }: ThreatIntelP
             </div>
           ))}
           {events.length === 0 && (
-            <div className="px-5 py-8 text-center text-slate-500 text-xs font-mono">
+            <div className="px-5 py-8 text-center text-slate-400 text-xs font-mono">
               No hay eventos de amenazas en este momento.
             </div>
           )}

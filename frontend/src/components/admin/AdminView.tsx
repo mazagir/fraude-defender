@@ -114,7 +114,7 @@ export default function AdminView({ token, user }: AdminViewProps) {
       <div className="bg-[#070911] border border-red-500/20 rounded-2xl p-10 text-center">
         <p className="text-3xl mb-3">🔒</p>
         <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">Acceso restringido</h3>
-        <p className="text-xs text-slate-500 mt-2">Esta sección requiere rol de administrador. Inicia sesión con una cuenta autorizada.</p>
+        <p className="text-xs text-slate-400 mt-2">Esta sección requiere rol de administrador. Inicia sesión con una cuenta autorizada.</p>
       </div>
     );
   }
@@ -130,7 +130,7 @@ export default function AdminView({ token, user }: AdminViewProps) {
             👑 Panel de Administración
             <span className="text-[9px] bg-purple-500/10 border border-purple-400/30 text-purple-300 px-2 py-0.5 rounded-full font-mono">SOLO ADMIN</span>
           </h2>
-          <p className="text-[10px] text-slate-500 font-mono mt-1">Gestión de usuarios y roles · RBAC verificado en backend (verificar_admin)</p>
+          <p className="text-[10px] text-slate-400 font-mono mt-1">Gestión de usuarios y roles · RBAC verificado en backend (verificar_admin)</p>
         </div>
         <button onClick={cargar} disabled={cargando} className="text-[10px] font-bold uppercase tracking-wider border border-slate-700 hover:border-cyan-500/40 text-slate-300 px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50">
           {cargando ? "Actualizando..." : "↻ Actualizar"}
@@ -152,7 +152,7 @@ export default function AdminView({ token, user }: AdminViewProps) {
         ].map((s) => (
           <div key={s.label} className="bg-[#070911] border border-slate-800/80 rounded-xl p-4">
             <div className={`text-2xl font-extrabold font-mono ${s.color}`}>{s.valor}</div>
-            <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold mt-1">{s.label}</div>
+            <div className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mt-1">{s.label}</div>
           </div>
         ))}
       </div>
@@ -178,17 +178,17 @@ export default function AdminView({ token, user }: AdminViewProps) {
           <thead>
             <tr className="border-b border-slate-800 bg-slate-950/60">
               {["ID", "Usuario", "Rol", "Estado", "Acciones"].map((h) => (
-                <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
+                <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {usuarios.map((u) => (
               <tr key={u.id} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-                <td className="px-4 py-3 text-xs font-mono text-slate-500">{u.id}</td>
+                <td className="px-4 py-3 text-xs font-mono text-slate-400">{u.id}</td>
                 <td className="px-4 py-3">
                   <div className="text-xs font-bold text-slate-200">{u.nombre}{u.email === user?.email && <span className="ml-2 text-[8px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-1.5 py-0.5 rounded-full">TÚ</span>}</div>
-                  <div className="text-[10px] text-slate-500 font-mono">{u.email}</div>
+                  <div className="text-[10px] text-slate-400 font-mono">{u.email}</div>
                 </td>
                 <td className="px-4 py-3">
                   <select
@@ -217,7 +217,7 @@ export default function AdminView({ token, user }: AdminViewProps) {
               </tr>
             ))}
             {!cargando && usuarios.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-slate-500">Sin usuarios registrados.</td></tr>
+              <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-slate-400">Sin usuarios registrados.</td></tr>
             )}
           </tbody>
         </table>

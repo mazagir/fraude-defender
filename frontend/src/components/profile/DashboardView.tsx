@@ -295,7 +295,7 @@ export default function DashboardView({
           </svg>
           <div className="absolute flex flex-col items-center justify-center">
             <span className="text-2xl font-extrabold font-mono" style={{ color: personalRiskColor }}>{historyAverage}%</span>
-            <span className="text-[8px] text-slate-500 uppercase tracking-widest">Estado</span>
+            <span className="text-[8px] text-slate-400 uppercase tracking-widest">Estado</span>
           </div>
         </div>
       </div>
@@ -325,7 +325,7 @@ export default function DashboardView({
           <span className="font-mono text-xs font-bold text-cyan-400">{reports.length}</span>
         </div>
       </div>
-      <div className="text-[10px] text-slate-500 font-mono text-center">Última sincronización: Hace unos segundos</div>
+      <div className="text-[10px] text-slate-400 font-mono text-center">Última sincronización: Hace unos segundos</div>
     </div>
   );
 
@@ -357,7 +357,7 @@ export default function DashboardView({
           </LineChart>
         </ResponsiveContainer>
       ) : (
-        <div className="h-[200px] flex items-center justify-center text-slate-600 text-xs font-mono">Sin datos de tendencia</div>
+        <div className="h-[200px] flex items-center justify-center text-slate-400 text-xs font-mono">Sin datos de tendencia</div>
       )}
     </div>
   );
@@ -376,7 +376,7 @@ export default function DashboardView({
           </BarChart>
         </ResponsiveContainer>
       ) : (
-        <div className="h-[200px] flex items-center justify-center text-slate-600 text-xs font-mono">Sin escaneos aún</div>
+        <div className="h-[200px] flex items-center justify-center text-slate-400 text-xs font-mono">Sin escaneos aún</div>
       )}
     </div>
   );
@@ -390,7 +390,7 @@ export default function DashboardView({
         {isGuest ? (
           <CyberRadarSkeleton onCtaClick={() => setAuthMode("register")} />
         ) : (
-          <Suspense fallback={<div className="h-[300px] bg-[#05070c] rounded-2xl flex items-center justify-center text-xs text-slate-500">Cargando mapa...</div>}>
+          <Suspense fallback={<div className="h-[300px] bg-[#05070c] rounded-2xl flex items-center justify-center text-xs text-slate-400">Cargando mapa...</div>}>
             <ErrorBoundary variant="inline">
               <WorldThreatMap />
             </ErrorBoundary>
@@ -409,7 +409,7 @@ export default function DashboardView({
         {liveLeaderboard.length > 0 ? liveLeaderboard.map((entry, i) => (
           <div key={entry.pais} className="flex items-center justify-between bg-[#05070c] border border-slate-900 p-3 rounded-2xl">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-slate-500 w-6 text-center">#{i + 1}</span>
+              <span className="text-sm font-bold text-slate-400 w-6 text-center">#{i + 1}</span>
               <span className="text-xs font-bold text-slate-200">{entry.pais}</span>
             </div>
             <div className="flex items-center gap-4">
@@ -417,7 +417,7 @@ export default function DashboardView({
               <span className={`text-[9px] font-bold px-2 py-0.5 rounded font-mono ${entry.risk === "Crítico" ? "bg-red-500/10 text-red-400 border border-red-500/20" : entry.risk === "Alto" ? "bg-orange-500/10 text-orange-400 border border-orange-500/20" : "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"}`}>{entry.risk}</span>
             </div>
           </div>
-        )) : <div className="py-8 text-center text-slate-600 text-xs font-mono">{intelLoading ? "Cargando..." : "Sin datos de leaderboard"}</div>}
+        )) : <div className="py-8 text-center text-slate-400 text-xs font-mono">{intelLoading ? "Cargando..." : "Sin datos de leaderboard"}</div>}
       </div>
     </div>
   );
@@ -441,14 +441,14 @@ export default function DashboardView({
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-[10px] text-emerald-400 font-mono font-semibold">Activo</span>
-              <span className="text-[10px] text-slate-500 font-mono">
+              <span className="text-[10px] text-slate-400 font-mono">
                 {userReputation} Reputación XP
               </span>
             </div>
           </div>
         </div>
         <div className="w-full md:w-64 space-y-1.5">
-          <div className="flex justify-between text-[10px] font-bold text-slate-500">
+          <div className="flex justify-between text-[10px] font-bold text-slate-400">
             <span>Rango de Ciberdefensa</span>
             <span className="text-cyan-400">{userReputation} / 300 XP</span>
           </div>
@@ -464,7 +464,7 @@ export default function DashboardView({
             <div className="flex items-center gap-1.5 pt-1">
               <FaFire className="text-orange-400 text-xs" />
               <span className="text-[10px] font-bold text-orange-400">{streak} día{streak !== 1 ? "s" : ""} de racha</span>
-              <span className="text-[9px] text-slate-500 font-mono">· ¡Sigue así!</span>
+              <span className="text-[9px] text-slate-400 font-mono">· ¡Sigue así!</span>
             </div>
           )}
           {isGuest && (
@@ -487,7 +487,7 @@ export default function DashboardView({
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-200">Detector de Estafas con IA</h3>
-            <p className="text-[10px] text-slate-500 font-mono">Sube una captura o pega un enlace sospechoso para analizarlo</p>
+            <p className="text-[10px] text-slate-400 font-mono">Sube una captura o pega un enlace sospechoso para analizarlo</p>
           </div>
         </div>
 
@@ -512,7 +512,7 @@ export default function DashboardView({
                   </div>
                   <div className="text-center">
                     <p className="text-sm font-bold text-cyan-400 animate-pulse">Analizando patrones con IA...</p>
-                    <p className="text-[10px] text-slate-500 font-mono mt-1">Escaneando indicadores de amenaza conocidos</p>
+                    <p className="text-[10px] text-slate-400 font-mono mt-1">Escaneando indicadores de amenaza conocidos</p>
                   </div>
                   <div className="w-48 h-1 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div
@@ -525,9 +525,9 @@ export default function DashboardView({
                 </div>
               ) : (
                 <>
-                  <FaUpload className="text-3xl text-slate-600 mb-3" />
+                  <FaUpload className="text-3xl text-slate-400 mb-3" />
                   <p className="text-sm text-slate-400 font-semibold">Arrastra una captura de pantalla aquí</p>
-                  <p className="text-[10px] text-slate-600 font-mono mt-1">o</p>
+                  <p className="text-[10px] text-slate-400 font-mono mt-1">o</p>
                   <button onClick={() => fileInputRef.current?.click()}
                     className="mt-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[10px] font-bold rounded-xl transition-all cursor-pointer">
                     Seleccionar archivo
@@ -543,7 +543,7 @@ export default function DashboardView({
                 value={scanUrl}
                 onChange={(e) => setScanUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleUrlScan()}
-                className="flex-1 bg-[#05070c] border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 outline-none focus:border-cyan-500/50 transition-colors placeholder:text-slate-600 font-mono"
+                className="flex-1 bg-[#05070c] border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 outline-none focus:border-cyan-500/50 transition-colors placeholder:text-slate-400 font-mono"
                 disabled={scanning} />
               <button onClick={handleUrlScan} disabled={scanning || !scanUrl.trim()}
                 className="px-4 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-[10px] tracking-wider uppercase rounded-xl transition-all cursor-pointer shadow-lg shadow-cyan-500/10 disabled:opacity-40 disabled:cursor-not-allowed">
@@ -557,7 +557,7 @@ export default function DashboardView({
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-[#05070c] border border-slate-800 rounded-2xl p-4 relative overflow-hidden"
               >
-                <button onClick={clearResult} className="absolute top-2 right-2 text-slate-600 hover:text-slate-400 transition-colors cursor-pointer">
+                <button onClick={clearResult} className="absolute top-2 right-2 text-slate-400 hover:text-slate-400 transition-colors cursor-pointer">
                   <FaTimes className="text-[10px]" />
                 </button>
                 <div className="flex items-start gap-3">
@@ -571,7 +571,7 @@ export default function DashboardView({
                       </span>
                       <span className="text-[10px] text-slate-400 font-semibold truncate">{scanResult.type}</span>
                     </div>
-                    <p className="text-[10px] text-slate-500 font-mono leading-relaxed">{scanResult.details}</p>
+                    <p className="text-[10px] text-slate-400 font-mono leading-relaxed">{scanResult.details}</p>
                     <div className="mt-2 flex items-start gap-1.5">
                       <FaExclamationTriangle className="text-yellow-500 text-[10px] mt-0.5 flex-shrink-0" />
                       <p className="text-[10px] text-yellow-400 font-semibold leading-relaxed">{scanResult.recommendation}</p>
@@ -592,7 +592,7 @@ export default function DashboardView({
             <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center"><FaExclamationTriangle className="text-red-400 text-xs" /></div>
           </div>
           <div className="text-2xl font-extrabold font-mono text-red-400">{liveKpis.incidentes.toLocaleString()}</div>
-          <div className="text-[9px] text-slate-500 font-mono mt-1">Incidentes semanales</div>
+          <div className="text-[9px] text-slate-400 font-mono mt-1">Incidentes semanales</div>
           <div className="flex items-center gap-1 mt-1.5">
             <span className="text-[8px] bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded font-mono">EN VIVO</span>
           </div>
@@ -604,10 +604,10 @@ export default function DashboardView({
             <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center"><FaSkullCrossbones className="text-orange-400 text-xs" /></div>
           </div>
           <div className="text-2xl font-extrabold font-mono text-orange-400">{liveKpis.severidad}</div>
-          <div className="text-[9px] text-slate-500 font-mono mt-1">Severidad Regional</div>
+          <div className="text-[9px] text-slate-400 font-mono mt-1">Severidad Regional</div>
           <div className="flex items-center gap-1 mt-1.5">
             <span className="text-[8px] bg-orange-500/10 text-orange-400 px-1.5 py-0.5 rounded font-mono">{liveKpis.paisTop}</span>
-            <span className="text-[8px] text-slate-600 font-mono">lidera incidentes</span>
+            <span className="text-[8px] text-slate-400 font-mono">lidera incidentes</span>
           </div>
         </div>
 
@@ -617,7 +617,7 @@ export default function DashboardView({
             <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center"><FaGlobeAmericas className="text-cyan-400 text-xs" /></div>
           </div>
           <div className="text-2xl font-extrabold font-mono text-cyan-400">{liveKpis.paises}</div>
-          <div className="text-[9px] text-slate-500 font-mono mt-1">Países monitoreados</div>
+          <div className="text-[9px] text-slate-400 font-mono mt-1">Países monitoreados</div>
           <div className="flex items-center gap-1 mt-1.5">
             <span className="text-[8px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-mono">Cobertura LATAM</span>
           </div>
@@ -629,7 +629,7 @@ export default function DashboardView({
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center"><FaShieldAlt className="text-emerald-400 text-xs" /></div>
           </div>
           <div className="text-2xl font-extrabold font-mono text-emerald-400">{liveKpis.reportes}</div>
-          <div className="text-[9px] text-slate-500 font-mono mt-1">Reportes activos</div>
+          <div className="text-[9px] text-slate-400 font-mono mt-1">Reportes activos</div>
           <div className="flex items-center gap-1 mt-1.5">
             <span className="text-[8px] bg-cyan-500/10 text-cyan-400 px-1.5 py-0.5 rounded font-mono">En tiempo real</span>
           </div>
@@ -650,13 +650,13 @@ export default function DashboardView({
                   <span className="text-xs font-mono text-slate-300 truncate">{item.domain}</span>
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-[10px] text-slate-500 font-mono">{item.reports} reporte{item.reports !== 1 ? "s" : ""}</span>
+                  <span className="text-[10px] text-slate-400 font-mono">{item.reports} reporte{item.reports !== 1 ? "s" : ""}</span>
                   <span className={`text-[9px] font-bold px-2 py-0.5 rounded font-mono ${item.risk === "Crítico" ? "bg-red-500/10 text-red-400 border border-red-500/20" : "bg-orange-500/10 text-orange-400 border border-orange-500/20"}`}>
                     {item.risk}
                   </span>
                 </div>
               </div>
-            )) : <div className="py-8 text-center text-slate-600 text-xs font-mono">Cargando dominios...</div>}
+            )) : <div className="py-8 text-center text-slate-400 text-xs font-mono">Cargando dominios...</div>}
           </div>
         </div>
 
@@ -669,7 +669,7 @@ export default function DashboardView({
               <div key={item.label} className="space-y-1">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-300 font-medium truncate mr-2">{item.label}</span>
-                  <span className="text-slate-500 font-mono text-[10px] flex-shrink-0">{item.value}%</span>
+                  <span className="text-slate-400 font-mono text-[10px] flex-shrink-0">{item.value}%</span>
                 </div>
                 <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
                   <motion.div
@@ -681,7 +681,7 @@ export default function DashboardView({
                   />
                 </div>
               </div>
-            )) : <div className="py-8 text-center text-slate-600 text-xs font-mono">Cargando tipos...</div>}
+            )) : <div className="py-8 text-center text-slate-400 text-xs font-mono">Cargando tipos...</div>}
           </div>
         </div>
       </div>
@@ -696,7 +696,7 @@ export default function DashboardView({
           <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             Alertas Tempranas Activas
-            <span className="text-[9px] text-slate-600 font-mono font-normal normal-case ml-auto">EN VIVO</span>
+            <span className="text-[9px] text-slate-400 font-mono font-normal normal-case ml-auto">EN VIVO</span>
           </h3>
           <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
             <AnimatePresence initial={false}>
@@ -720,21 +720,21 @@ export default function DashboardView({
                           : ["low", "bajo"].includes(String(alert.severity).toLowerCase()) ? "BAJO"
                           : ["medium", "medio"].includes(String(alert.severity).toLowerCase()) ? "MEDIO" : "ALTO"}
                       </span>
-                      <span className="text-[9px] text-slate-500 font-mono">{alert.city}, {alert.region}</span>
+                      <span className="text-[9px] text-slate-400 font-mono">{alert.city}, {alert.region}</span>
                     </div>
                     <p className="text-[11px] text-slate-300 leading-relaxed">{alert.text}</p>
-                    <span className="text-[9px] text-slate-600 font-mono mt-1 block">{alert.time}</span>
+                    <span className="text-[9px] text-slate-400 font-mono mt-1 block">{alert.time}</span>
                   </div>
                 </motion.div>
               )) : (
-                <div className="py-12 text-center text-slate-600 text-xs font-mono">
+                <div className="py-12 text-center text-slate-400 text-xs font-mono">
                   {intelLoading ? "Cargando alertas..." : "Sin alertas activas"}
                 </div>
               )}
             </AnimatePresence>
             <div ref={alertsEndRef} />
           </div>
-          <div className="mt-3 pt-3 border-t border-slate-800/80 text-[9px] text-slate-600 font-mono flex items-center justify-between">
+          <div className="mt-3 pt-3 border-t border-slate-800/80 text-[9px] text-slate-400 font-mono flex items-center justify-between">
             <span>Actualizado en tiempo real</span>
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -832,7 +832,7 @@ export default function DashboardView({
                 <div className="flex flex-col md:flex-row gap-6 items-start">
                   <div className="flex flex-col items-center gap-2">
                     <img src={mfaQrCode} alt="QR para 2FA" className="w-40 h-40 rounded-xl border border-slate-800" />
-                    <span className="text-[8px] text-slate-500 font-mono">Escanea con tu app</span>
+                    <span className="text-[8px] text-slate-400 font-mono">Escanea con tu app</span>
                   </div>
                   <div className="space-y-3 flex-1">
                     <p className="text-xs text-slate-400">
@@ -848,7 +848,7 @@ export default function DashboardView({
                       </button>
                     </div>
                     {mfaUri && (
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-[10px] text-slate-400 font-mono">
                         URI: <span className="text-cyan-400 break-all">{mfaUri}</span>
                       </div>
                     )}
@@ -884,12 +884,12 @@ export default function DashboardView({
           <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400">
             Historial de Análisis Personal
           </h3>
-          <span className="text-[10px] text-slate-500 font-mono">Últimos escaneos</span>
+          <span className="text-[10px] text-slate-400 font-mono">Últimos escaneos</span>
         </div>
         <LockedSection {...locked("historial")}>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-900 text-[10px] text-slate-500 uppercase tracking-widest font-mono">
+              <tr className="border-b border-slate-900 text-[10px] text-slate-400 uppercase tracking-widest font-mono">
                 <th className="py-2">Tipo</th>
                 <th className="py-2">Elemento Escaneado</th>
                 <th className="py-2">Puntuación</th>
@@ -914,11 +914,11 @@ export default function DashboardView({
                       "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                     }`}>{h.level}</span>
                   </td>
-                  <td className="py-2.5 text-slate-500 font-mono text-right text-[10px]">{h.date}</td>
+                  <td className="py-2.5 text-slate-400 font-mono text-right text-[10px]">{h.date}</td>
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-500 font-mono text-xs">
+                  <td colSpan={5} className="py-12 text-center text-slate-400 font-mono text-xs">
                     {token ? "Realiza tu primer escaneo para ver tu historial aquí" : "Regístrate para ver tu historial completo"}
                   </td>
                 </tr>

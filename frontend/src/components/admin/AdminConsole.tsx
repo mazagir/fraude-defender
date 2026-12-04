@@ -123,10 +123,10 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
             <span className="text-xl">🛡️</span> Admin Console
             <span className="text-[8px] bg-purple-500/10 border border-purple-400/30 text-purple-300 px-2 py-0.5 rounded-full font-mono">SUPER_ADMIN</span>
           </h1>
-          <p className="text-[10px] text-slate-500 font-mono mt-1">Powered by AgiSense · RBAC verificado en backend</p>
+          <p className="text-[10px] text-slate-400 font-mono mt-1">Powered by AgiSense · RBAC verificado en backend</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] text-slate-500 font-mono">{adminEmail}</span>
+          <span className="text-[10px] text-slate-400 font-mono">{adminEmail}</span>
           <button onClick={onLogout} className="text-[10px] font-bold uppercase tracking-wider border border-red-500/30 text-red-400 hover:bg-red-950/30 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
             Cerrar Sesion
           </button>
@@ -137,7 +137,7 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
-              tab === t.id ? "bg-gradient-to-r from-blue-600/20 to-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-500 hover:text-slate-300 border border-transparent"
+              tab === t.id ? "bg-gradient-to-r from-blue-600/20 to-cyan-500/20 text-cyan-300 border border-cyan-500/30" : "text-slate-400 hover:text-slate-300 border border-transparent"
             }`}>
             <span>{t.icon}</span> {t.label}
           </button>
@@ -146,7 +146,7 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
 
       {loading && (
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-xs text-slate-500 font-mono animate-pulse">Cargando datos del SOC...</div>
+          <div className="text-xs text-slate-400 font-mono animate-pulse">Cargando datos del SOC...</div>
         </div>
       )}
 
@@ -181,7 +181,7 @@ function DashboardView({ data }: { data: DashboardData }) {
         {stats.map((s) => (
           <div key={s.label} className={`bg-gradient-to-br ${s.bg} to-transparent border border-slate-800/80 rounded-xl p-4`}>
             <div className={`text-2xl font-extrabold font-mono ${s.color}`}>{s.value ?? 0}</div>
-            <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold mt-1">{s.label}</div>
+            <div className="text-[9px] text-slate-400 uppercase tracking-widest font-bold mt-1">{s.label}</div>
           </div>
         ))}
       </div>
@@ -189,7 +189,7 @@ function DashboardView({ data }: { data: DashboardData }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">
           <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest mb-4">Analisis por tipo</h3>
-          {Object.entries(data.scan_by_type || {}).length === 0 && <p className="text-[10px] text-slate-600">Sin datos aun</p>}
+          {Object.entries(data.scan_by_type || {}).length === 0 && <p className="text-[10px] text-slate-400">Sin datos aun</p>}
           {Object.entries(data.scan_by_type || {}).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between py-1.5 border-b border-slate-900 last:border-0">
               <span className="text-[11px] text-slate-400 uppercase font-mono">{k}</span>
@@ -200,7 +200,7 @@ function DashboardView({ data }: { data: DashboardData }) {
 
         <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">
           <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest mb-4">Distribucion de riesgo</h3>
-          {Object.entries(data.risk_distribution || {}).length === 0 && <p className="text-[10px] text-slate-600">Sin datos aun</p>}
+          {Object.entries(data.risk_distribution || {}).length === 0 && <p className="text-[10px] text-slate-400">Sin datos aun</p>}
           {Object.entries(data.risk_distribution || {}).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between py-1.5 border-b border-slate-900 last:border-0">
               <span className={`text-[11px] uppercase font-mono font-bold ${RISK_COLORS[k] || "text-slate-400"}`}>{k}</span>
@@ -212,11 +212,11 @@ function DashboardView({ data }: { data: DashboardData }) {
 
       <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">
         <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest mb-4">Actividad reciente</h3>
-        {data.recent_activity.length === 0 && <p className="text-[10px] text-slate-600">Sin actividad reciente</p>}
+        {data.recent_activity.length === 0 && <p className="text-[10px] text-slate-400">Sin actividad reciente</p>}
         <div className="space-y-2 max-h-[300px] overflow-y-auto">
           {data.recent_activity.map((a, i) => (
             <div key={i} className="flex items-center gap-3 py-2 border-b border-slate-900 last:border-0">
-              <span className="text-[10px] font-mono text-slate-600 w-16 shrink-0">
+              <span className="text-[10px] font-mono text-slate-400 w-16 shrink-0">
                 {a.created_at ? new Date(a.created_at as string).toLocaleTimeString() : ""}
               </span>
               <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
@@ -226,7 +226,7 @@ function DashboardView({ data }: { data: DashboardData }) {
               </span>
               <span className="text-[11px] text-slate-400 truncate flex-1">{a.content as string}</span>
               {"score" in a && <span className={`text-[10px] font-mono font-bold ${(a.score as number) >= 70 ? "text-red-400" : (a.score as number) >= 40 ? "text-yellow-400" : "text-emerald-400"}`}>{a.score as number}</span>}
-              {"risk_level" in a && <span className={`text-[10px] font-mono font-bold uppercase ${RISK_COLORS[a.risk_level as string] || "text-slate-500"}`}>{a.risk_level as string}</span>}
+              {"risk_level" in a && <span className={`text-[10px] font-mono font-bold uppercase ${RISK_COLORS[a.risk_level as string] || "text-slate-400"}`}>{a.risk_level as string}</span>}
             </div>
           ))}
         </div>
@@ -262,7 +262,7 @@ function DataView({ tab, data, page, setPage, search, setSearch, onSearch, onTog
         <div className="flex items-center justify-center gap-2">
           <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1}
             className="px-3 py-1 text-[10px] font-bold border border-slate-700 rounded-lg text-slate-400 hover:border-cyan-500/40 disabled:opacity-30 cursor-pointer">Anterior</button>
-          <span className="text-[10px] text-slate-500 font-mono">Pagina {page} de {data.pages} ({data.total} registros)</span>
+          <span className="text-[10px] text-slate-400 font-mono">Pagina {page} de {data.pages} ({data.total} registros)</span>
           <button onClick={() => setPage(Math.min(data.pages, page + 1))} disabled={page >= data.pages}
             className="px-3 py-1 text-[10px] font-bold border border-slate-700 rounded-lg text-slate-400 hover:border-cyan-500/40 disabled:opacity-30 cursor-pointer">Siguiente</button>
         </div>
@@ -278,14 +278,14 @@ function UsersTable({ data, onToggle, onDelete }: { data: PaginatedData; onToggl
       <thead>
         <tr className="border-b border-slate-800 bg-slate-950/60">
           {["ID", "Nombre", "Email", "Rol", "Estado", "Registro", "Acciones"].map((h) => (
-            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
+            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.items.map((u) => (
           <tr key={String(u.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td className="px-4 py-3 text-xs font-mono text-slate-500">{String(u.id)}</td>
+            <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(u.id)}</td>
             <td className="px-4 py-3 text-xs font-bold text-slate-200">{String(u.nombre)}</td>
             <td className="px-4 py-3 text-[11px] text-slate-400 font-mono">{String(u.email)}</td>
             <td className="px-4 py-3">
@@ -301,7 +301,7 @@ function UsersTable({ data, onToggle, onDelete }: { data: PaginatedData; onToggl
                 {u.es_activo ? "Activo" : "Inactivo"}
               </span>
             </td>
-            <td className="px-4 py-3 text-[10px] text-slate-500 font-mono">
+            <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
               {u.created_at ? new Date(u.created_at as string).toLocaleDateString() : "-"}
             </td>
             <td className="px-4 py-3 flex gap-1">
@@ -318,7 +318,7 @@ function UsersTable({ data, onToggle, onDelete }: { data: PaginatedData; onToggl
             </td>
           </tr>
         ))}
-        {data.items.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-500">Sin resultados</td></tr>}
+        {data.items.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">Sin resultados</td></tr>}
       </tbody>
     </table>
   );
@@ -331,14 +331,14 @@ function ScansTable({ data }: { data: PaginatedData }) {
       <thead>
         <tr className="border-b border-slate-800 bg-slate-950/60">
           {["ID", "Tipo", "Contenido", "Score", "Nivel", "Fecha"].map((h) => (
-            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
+            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.items.map((s) => (
           <tr key={String(s.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td className="px-4 py-3 text-xs font-mono text-slate-500">{String(s.id)}</td>
+            <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(s.id)}</td>
             <td className="px-4 py-3">
               <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30">{String(s.scan_type)}</span>
             </td>
@@ -347,12 +347,12 @@ function ScansTable({ data }: { data: PaginatedData }) {
             <td className="px-4 py-3">
               <span className={`text-[9px] font-bold uppercase ${RISK_COLORS[String(s.level)] || "text-slate-400"}`}>{String(s.level)}</span>
             </td>
-            <td className="px-4 py-3 text-[10px] text-slate-500 font-mono">
+            <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
               {s.created_at ? new Date(s.created_at as string).toLocaleDateString() : "-"}
             </td>
           </tr>
         ))}
-        {data.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500">Sin analisis</td></tr>}
+        {data.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">Sin analisis</td></tr>}
       </tbody>
     </table>
   );
@@ -365,21 +365,21 @@ function ReportsTable({ data, onDelete }: { data: PaginatedData; onDelete: (id: 
       <thead>
         <tr className="border-b border-slate-800 bg-slate-950/60">
           {["ID", "Dominio/Tel", "Descripcion", "Riesgo", "Score", "Fecha", "Acciones"].map((h) => (
-            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
+            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.items.map((r) => (
           <tr key={String(r.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td className="px-4 py-3 text-xs font-mono text-slate-500">{String(r.id)}</td>
+            <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(r.id)}</td>
             <td className="px-4 py-3 text-[11px] text-slate-400 font-mono">{String(r.domain || r.phone_number || "-")}</td>
             <td className="px-4 py-3 text-[11px] text-slate-400 max-w-[180px] truncate">{String(r.description)}</td>
             <td className="px-4 py-3">
               <span className={`text-[9px] font-bold uppercase ${RISK_COLORS[String(r.risk_level)] || "text-slate-400"}`}>{String(r.risk_level)}</span>
             </td>
             <td className="px-4 py-3 text-xs font-mono font-bold text-cyan-400">{String(r.risk_score ?? "-")}</td>
-            <td className="px-4 py-3 text-[10px] text-slate-500 font-mono">
+            <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
               {r.created_at ? new Date(r.created_at as string).toLocaleDateString() : "-"}
             </td>
             <td className="px-4 py-3">
@@ -387,7 +387,7 @@ function ReportsTable({ data, onDelete }: { data: PaginatedData; onDelete: (id: 
             </td>
           </tr>
         ))}
-        {data.items.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-500">Sin reportes</td></tr>}
+        {data.items.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">Sin reportes</td></tr>}
       </tbody>
     </table>
   );
@@ -404,26 +404,26 @@ function AuditTable({ data }: { data: PaginatedData }) {
       <thead>
         <tr className="border-b border-slate-800 bg-slate-950/60">
           {["ID", "Admin", "Accion", "Target", "Detalle", "Fecha"].map((h) => (
-            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-500">{h}</th>
+            <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {data.items.map((l) => (
           <tr key={String(l.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td className="px-4 py-3 text-xs font-mono text-slate-500">{String(l.id)}</td>
+            <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(l.id)}</td>
             <td className="px-4 py-3 text-[11px] text-slate-400 font-mono">{String(l.admin_email)}</td>
             <td className="px-4 py-3">
               <span className={`text-[9px] font-bold uppercase font-mono ${ACTION_COLORS[String(l.action)] || "text-slate-400"}`}>{String(l.action)}</span>
             </td>
-            <td className="px-4 py-3 text-[10px] text-slate-500">{l.target_type ? `${l.target_type}#${l.target_id}` : "-"}</td>
-            <td className="px-4 py-3 text-[10px] text-slate-500 max-w-[150px] truncate">{String(l.detail || "-")}</td>
-            <td className="px-4 py-3 text-[10px] text-slate-500 font-mono">
+            <td className="px-4 py-3 text-[10px] text-slate-400">{l.target_type ? `${l.target_type}#${l.target_id}` : "-"}</td>
+            <td className="px-4 py-3 text-[10px] text-slate-400 max-w-[150px] truncate">{String(l.detail || "-")}</td>
+            <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
               {l.created_at ? new Date(l.created_at as string).toLocaleString() : "-"}
             </td>
           </tr>
         ))}
-        {data.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-500">Sin logs de auditoria</td></tr>}
+        {data.items.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">Sin logs de auditoria</td></tr>}
       </tbody>
     </table>
   );
@@ -438,7 +438,7 @@ function SystemView({ data }: { data: Record<string, unknown> }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Object.entries(data).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between py-2 border-b border-slate-900 last:border-0">
-              <span className="text-[11px] text-slate-500 uppercase font-mono">{k.replace(/_/g, " ")}</span>
+              <span className="text-[11px] text-slate-400 uppercase font-mono">{k.replace(/_/g, " ")}</span>
               <span className="text-xs font-bold text-slate-200 font-mono">{String(v)}</span>
             </div>
           ))}
@@ -446,10 +446,10 @@ function SystemView({ data }: { data: Record<string, unknown> }) {
       </div>
       <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-6">
         <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest mb-3">Acerca de</h3>
-        <p className="text-[11px] text-slate-500 leading-relaxed">
+        <p className="text-[11px] text-slate-400 leading-relaxed">
           <strong className="text-slate-300">AgielShield</strong> — Plataforma de Inteligencia contra Fraudes Digitales.<br />
           Powered by <strong className="text-cyan-400">AgiSense</strong> — Motor propietario de analisis de amenazas.<br />
-          <span className="text-slate-600">FrauDefender es la comunidad de usuarios que detecta y reporta amenazas.</span>
+          <span className="text-slate-400">FrauDefender es la comunidad de usuarios que detecta y reporta amenazas.</span>
         </p>
       </div>
     </div>

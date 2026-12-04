@@ -39,7 +39,7 @@ export default function Sidebar({
         />
       )}
 
-      <aside
+      <aside aria-label="Barra lateral de navegación"
         className={`fixed md:static inset-y-0 left-0 z-50 w-[240px] border-r border-slate-800/80 bg-[#070911]/95 flex flex-col flex-shrink-0 h-screen transition-transform duration-300 md:translate-x-0 ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } backdrop-blur-md`}
@@ -52,13 +52,13 @@ export default function Sidebar({
               <div className="text-[8px] text-cyan-400 tracking-[2px] font-bold uppercase">Detect · Analyze · Defend</div>
             </div>
           </div>
-          <button className="md:hidden text-slate-400 text-xl" onClick={() => setIsSidebarOpen(false)}>
+          <button type="button" aria-label="Cerrar menú" className="md:hidden text-slate-400 text-xl" onClick={() => setIsSidebarOpen(false)}>
             <FaTimes />
           </button>
         </div>
 
-        <nav className="flex-grow p-4 space-y-1.5">
-          <div className="text-[9px] text-slate-500 uppercase tracking-widest font-bold px-2.5 mb-2.5">Navegación</div>
+        <nav aria-label="Navegación principal" className="flex-grow p-4 space-y-1.5">
+          <div className="text-[9px] text-slate-400 uppercase tracking-widest font-bold px-2.5 mb-2.5">Navegación</div>
           {userNavItems.map((item) => (
             <button
               key={item.id}
@@ -71,18 +71,18 @@ export default function Sidebar({
             >
               <span className="text-sm">{item.icon}</span>
               <span className="flex-1 text-left">{item.label}</span>
-              {!token && item.id !== 'home' && <FaLock className="text-slate-600 text-[9px]" />}
+              {!token && item.id !== 'home' && <FaLock className="text-slate-400 text-[9px]" />}
             </button>
           ))}
 
           <div className="pt-6 border-t border-slate-900 mt-4 space-y-2">
             <div className="flex items-center justify-between px-2.5">
-              <span className="text-[9px] text-slate-500 uppercase tracking-widest font-bold flex items-center gap-1">
+              <span className="text-[9px] text-slate-400 uppercase tracking-widest font-bold flex items-center gap-1">
                 <FaCode /> Modo Developer
               </span>
               <label className="relative inline-flex items-center cursor-pointer scale-75">
                 <input
-                  type="checkbox"
+                  type="checkbox" aria-label="Modo Developer"
                   checked={isDeveloperMode}
                   onChange={(e) => {
                     setIsDeveloperMode(e.target.checked);
@@ -101,7 +101,7 @@ export default function Sidebar({
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer ${
                   activeTab === 'developer'
                     ? 'bg-red-500/10 text-red-400 border border-red-500/20 shadow-inner'
-                    : 'text-slate-500 hover:text-red-400 hover:bg-red-950/10 border border-transparent'
+                    : 'text-slate-400 hover:text-red-400 hover:bg-red-950/10 border border-transparent'
                 }`}
               >
                 <FaTerminal /> Consola SOC (CTO)

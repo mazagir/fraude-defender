@@ -77,7 +77,7 @@ export default function LoginView({ onLogin }: LoginViewProps) {
             🛡️
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-100">Consola AgielShield</h2>
-          <p className="text-xs text-slate-500 mt-2 uppercase tracking-widest font-mono">SOC ACCESO RESTRINGIDO</p>
+          <p className="text-xs text-slate-400 mt-2 uppercase tracking-widest font-mono">SOC ACCESO RESTRINGIDO</p>
         </div>
 
         <div className="space-y-4 font-sans">
