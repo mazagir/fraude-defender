@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgielShield</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="opciones">
+    <header class="cabecera">
+      <img src="icons/icon-32.png" alt="" width="24" height="24" />
+      <h1 data-i18n="optionsTitle">Opciones</h1>
+    </header>
+    <main>
+      <label for="apiBase" data-i18n="optionsApiBase">URL del servidor (API)</label>
+      <input id="apiBase" type="url" spellcheck="false" autocomplete="off" />
+      <p class="ayuda" data-i18n="optionsHelp"></p>
+      <div class="acciones">
+        <button id="guardar" type="button" class="principal" data-i18n="save">Guardar</button>
+        <button id="restablecer" type="button" class="enlace" data-i18n="optionsReset">Restablecer</button>
+      </div>
+      <p id="estado" class="estado" role="status" aria-live="polite"></p>
+      <p class="privacidad" data-i18n="privacy"></p>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

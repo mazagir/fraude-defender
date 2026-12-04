@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgielShield</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="cabecera">
+      <img src="icons/icon-32.png" alt="" width="24" height="24" />
+      <h1 data-i18n="appName">AgielShield</h1>
+      <button id="opciones" type="button" class="enlace" data-i18n="options">Opciones</button>
+    </header>
+    <main>
+      <label for="entrada" data-i18n="popupTitle">Analiza lo que desconfias</label>
+      <textarea id="entrada" rows="4" maxlength="2000" data-i18n-placeholder="placeholder"></textarea>
+      <button id="analizar" type="button" class="principal" data-i18n="analyze">Analizar</button>
+      <p id="estado" class="estado" role="status" aria-live="polite"></p>
+      <section id="resultado" class="resultado" aria-live="polite" hidden>
+        <div class="marcador">
+          <strong id="score"></strong>
+          <span id="nivel"></span>
+        </div>
+        <h2 data-i18n="resultFor">Resultado del analisis</h2>
+        <p id="explicacion"></p>
+        <h3 id="titulo-recs" data-i18n="recommendations">Recomendaciones</h3>
+        <ul id="recomendaciones"></ul>
+        <p class="aviso" data-i18n="disclaimer"></p>
+      </section>
+    </main>
+    <footer class="pie">
+      <a id="sitio" href="https://frontend-mazagirs-projects.vercel.app" target="_blank" rel="noopener" data-i18n="openSite"></a>
+      <p class="privacidad" data-i18n="privacy"></p>
+    </footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
