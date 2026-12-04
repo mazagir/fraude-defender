@@ -25,15 +25,15 @@ MFA, rate limiting, pruebas automatizadas y datos demo.
 - [x] `SECURITY.md`, Dependabot y headers de seguridad.
 - [x] Este roadmap.
 
-## Fase 1 — Producto usable (1–3 meses)
+## Fase 1 — Producto usable (completada)
 
-- [ ] Onboarding de 3 pasos y modo "no técnico".
-- [ ] PWA instalable / app móvil.
-- [ ] Bot de WhatsApp o Telegram (donde ocurre el fraude).
-- [ ] Extensión de navegador.
-- [ ] Accesibilidad WCAG 2.2 AA.
-- [ ] Multi-idioma español/portugués.
-- [ ] Reportes compartibles.
+- [x] Onboarding de 3 pasos y modo "no técnico" (`frontend/src/components/onboarding/`).
+- [x] PWA instalable (`frontend/public/manifest.webmanifest`, `frontend/public/sw.js`).
+- [x] Bot de WhatsApp y Telegram ([BOTS.md](BOTS.md)).
+- [x] Extensión de navegador Chrome MV3 ([EXTENSION.md](EXTENSION.md)).
+- [x] Accesibilidad WCAG 2.2 AA ([A11Y.md](A11Y.md)).
+- [x] Multi-idioma español/portugués (`frontend/src/i18n/`).
+- [x] Reportes compartibles (`frontend/src/utils/shareReport.ts`).
 
 ## Fase 2 — Inteligencia propia (3–6 meses)
 
