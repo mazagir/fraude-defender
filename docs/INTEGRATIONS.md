@@ -23,6 +23,103 @@ Variables de comportamiento:
 - `INTEGRATIONS_TIMEOUT_SECONDS=4`
 - `INTEGRATIONS_CACHE_TTL_SECONDS=900`
 
+## Activación real de las claves
+
+Ninguna clave se escribe en el repositorio. En local van en `backend/.env`; en
+producción se cargan como variables de entorno en Render
+(**Environment → Add Environment Variable**) y el servicio se reinicia solo.
+
+### Paso a paso por proveedor
+
+**Google Safe Browsing (`GSB_API_KEY`)** — gratis, solo uso no comercial
+
+1. Entrar a `console.cloud.google.com` y crear o elegir un proyecto.
+2. **APIs y servicios → Biblioteca → Safe Browsing API → Habilitar**.
+3. **Credenciales → Crear credenciales → Clave de API**.
+4. Restringir la clave a la Safe Browsing API (no restringir por IP: Render usa
+   IPs salientes variables).
+5. Copiar la clave en `GSB_API_KEY`.
+
+Cuota por defecto de la API, sin costo. Para uso comercial hay que migrar a
+Web Risk (producto de pago).
+
+**VirusTotal (`VIRUSTOTAL_API_KEY`)** — gratis con límites
+
+1. Registrarse en `virustotal.com` (Join us).
+2. Abrir el menú de usuario → **API key**.
+3. Copiar la clave en `VIRUSTOTAL_API_KEY`.
+
+El API público permite **500 peticiones/día y 4/minuto** y no puede usarse en
+productos comerciales. El código consulta `GET /api/v3/urls/{id}`: si la URL
+nunca fue analizada, el proveedor responde “sin análisis” en lugar de error.
+
+**URLScan.io (`URLSCAN_API_KEY`)** — plan comunitario gratis
+
+1. Registrarse en `urlscan.io`.
+2. Obtener la API key desde el perfil.
+3. Copiar la clave en `URLSCAN_API_KEY`.
+
+El código solo busca análisis existentes (Search API), no envía escaneos
+nuevos. El uso comunitario es personal; el uso comercial o incrustado en un
+producto requiere un plan de pago.
+
+**PhishTank (`PHISHTANK_API_KEY`)** — gratis
+
+1. Registrarse en `phishtank.org`.
+2. **Developers → Manage Applications** y registrar una aplicación.
+3. Copiar el `app_key` en `PHISHTANK_API_KEY`.
+
+Se consulta `checkurl` con un User-Agent descriptivo (`agielshield/2.0`). Para
+volumen alto, PhishTank recomienda descargar la base horaria en vez de consultar
+URL por URL.
+
+**APWG eCrime Exchange (`APWG_FEED_URL`, `APWG_API_KEY`)** — por membresía
+
+- No existe una API pública abierta; el acceso al eCrime Exchange se obtiene
+  por membresía de APWG.
+- Con acceso, apuntar `APWG_FEED_URL` al endpoint JSON acordado y
+  `APWG_API_KEY` al token Bearer si aplica.
+- Alternativa sin membresía: un colector propio envía indicadores a
+  `POST /api/v1/integrations/apwg/ingest` con `X-API-KEY` (una de las claves de
+  `ALLOWED_API_KEYS`) o un JWT de administrador. Los indicadores quedan en el
+  feed en memoria del proceso.
+
+### Comprobar que las claves funcionan
+
+Desde `backend`, con las claves ya cargadas en `.env`:
+
+```powershell
+python scripts/verificar_integraciones.py --url https://example.com
+```
+
+El script muestra cada proveedor como `ok`, `sin clave` o `error`, con latencia
+y resumen, y **nunca imprime el valor de las claves**. Sale con código `1` si
+algún proveedor configurado falla.
+
+En producción:
+
+```powershell
+$r = Invoke-RestMethod https://agishield-api.onrender.com/api/v1/integrations
+"$($r.configured_count)/5 configuradas, degradado=$($r.degraded)"
+
+$body = @{ url = "https://example.com" } | ConvertTo-Json
+Invoke-RestMethod https://agishield-api.onrender.com/api/v1/integrations/enriquecer `
+  -Method Post -ContentType "application/json" -Body $body
+```
+
+`configured_count` sube en cuanto Render termine el redeploy; el estado nunca
+expone las claves, solo el nombre de la variable requerida.
+
+### Buenas prácticas
+
+- Usar claves distintas para local y producción, y rotarlas si se filtran.
+- No pegar claves en issues, capturas, commits ni mensajes de chat.
+- Mantener `INTEGRATIONS_CACHE_TTL_SECONDS` alto (900 s) para respetar cuotas.
+- El plan free de Render se suspende por inactividad: la primera consulta tras
+  un cold start puede tardar; el timeout de 4 s evita bloquear el análisis.
+- Si un proveedor falla, el veredicto agregado pasa a `unknown` y el análisis
+  local sigue respondiendo; nunca se cae el endpoint.
+
 ### Endpoints
 
 - `GET /api/v1/integrations`: estado público, sin claves.
