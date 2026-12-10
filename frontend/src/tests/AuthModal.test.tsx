@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import AuthModal from "../components/auth/AuthModal";
+import { LanguageProvider } from "../i18n/LanguageContext";
 import { describe, it, expect, vi } from "vitest";
 
 function renderAuthModal(overrides = {}) {
@@ -14,7 +15,11 @@ function renderAuthModal(overrides = {}) {
     loading: false,
     ...overrides,
   };
-  render(<AuthModal {...props} />);
+  render(
+    <LanguageProvider>
+      <AuthModal {...props} />
+    </LanguageProvider>
+  );
   return props;
 }
 
@@ -37,6 +42,7 @@ describe("AuthModal Component", () => {
     fireEvent.change(screen.getByLabelText(/Nombre/i), { target: { value: "Sofia Rodriguez" } });
     fireEvent.change(screen.getByLabelText(/Correo/i), { target: { value: "sofia@test.com" } });
     fireEvent.change(screen.getByLabelText(/Contras/i), { target: { value: "claveSegura2026!" } });
+    fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: /Registrarme/i }));
     expect(props.onRegister).toHaveBeenCalledWith(
       "Sofia Rodriguez",

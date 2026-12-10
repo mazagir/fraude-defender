@@ -42,6 +42,15 @@ interface SimLogEntry {
   time: string;
 }
 
+interface ReportStats {
+  total: number;
+  verified: number;
+  pending: number;
+  rejected: number;
+  duplicates: number;
+  reputation: number;
+}
+
 interface ScanHistoryItem {
   id: number;
   type: string;
@@ -110,6 +119,7 @@ export default function useAppLogic() {
 
   // --- SCAN HISTORY & GAMIFICATION ---
   const [scanHistory, setScanHistory] = useState<ScanHistoryItem[]>(() => safeJsonParse<ScanHistoryItem[]>("aegis_scan_history", []));
+  const [reportStats, setReportStats] = useState<ReportStats | null>(null);
 
   const [gamification, setGamificationState] = useState(() => {
     const reputation = parseInt(localStorage.getItem("aegis_reputation") || "75");
@@ -329,6 +339,18 @@ export default function useAppLogic() {
     } finally { setLoading(false); }
   }, [token, apiFetch]);
 
+  const fetchReportStats = useCallback(async () => {
+    if (!token) { setReportStats(null); return; }
+    try {
+      const res = await apiFetch(`${API_BASE}/api/v1/reportes/mi-reputacion`);
+      if (res.ok) setReportStats(await res.json());
+    } catch { /* la reputación es complementaria */ }
+  }, [token, apiFetch]);
+
+  useEffect(() => {
+    if (token) fetchReportStats();
+  }, [token, fetchReportStats]);
+
   useEffect(() => {
     const initialFetch = window.setTimeout(fetchReports, 0);
     const iv = setInterval(fetchReports, 45000);
@@ -519,12 +541,36 @@ export default function useAppLogic() {
   };
 
   // --- REPORT HANDLERS ---
-  const handleCreateReport = async (formPayload: Record<string, unknown>) => {
+  const handleCreateReport = async (
+    formPayload: Record<string, unknown>,
+  ): Promise<{ ok: boolean; message?: string; duplicate?: boolean }> => {
+    let res: Response;
     try {
       const url = token ? `${API_BASE}/api/v1/reportes` : `${API_BASE}/api/v1/reportes/publico`;
-      const res = await apiFetch(url, { method: "POST", body: JSON.stringify(formPayload) });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || "Error al enviar el reporte."); }
-      trackEvent("report_created", { authenticated: Boolean(token), risk_level: String(formPayload.risk_level || "N/A") });
+      res = await apiFetch(url, { method: "POST", body: JSON.stringify(formPayload) });
+    } catch {
+      const message = "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.";
+      setError(message);
+      return { ok: false, message };
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const message = typeof err.detail === "string" ? err.detail : "No se pudo enviar el reporte.";
+      setError(message);
+      return { ok: false, message };
+    }
+
+    const data = await res.json().catch(() => ({}));
+    const duplicate = Number(data?.report_count) > 1;
+    trackEvent("report_created", {
+      authenticated: Boolean(token),
+      risk_level: String(formPayload.risk_level || "N/A"),
+      duplicate,
+    });
+
+    // Un duplicado corrobora el caso, pero no otorga XP de reporte nuevo.
+    if (!duplicate) {
       setGamification((prev: GamificationState & { level: string }) => {
         const nextBadges = prev.badges.includes("primer_reporte") ? prev.badges : [...prev.badges, "primer_reporte"];
         return {
@@ -533,16 +579,19 @@ export default function useAppLogic() {
           badges: nextBadges,
         };
       });
-      await fetchReports();
-    } catch {
-      const simulatedReport: Record<string, unknown> = { id: reports.length + 100, phone_number: formPayload.phone_number || "", bank_account: formPayload.bank_account || "", domain: formPayload.domain || "", description: formPayload.description, risk_level: formPayload.risk_level || "HIGH", risk_score: formPayload.risk_level === "CRITICAL" ? 90 : 65, malicious_indicators: "Reporte Comunitario Local", created_at: new Date().toISOString() };
-      setReports(prev => [simulatedReport, ...prev]);
-      setGamification((prev: GamificationState & { level: string }) => ({
-        ...prev,
-        reputation: prev.reputation + 30,
-      }));
     }
+
     if (!token) setShowReportSuccessModal(true);
+    await fetchReports();
+    if (token) await fetchReportStats();
+
+    return {
+      ok: true,
+      duplicate,
+      message: duplicate
+        ? "Ese indicador ya estaba reportado. Sumaste una corroboración."
+        : "¡Reporte enviado! Quedó pendiente de verificación.",
+    };
   };
 
   const handleDeleteReport = async (id: number) => {
@@ -635,6 +684,7 @@ export default function useAppLogic() {
     scanHistory, setScanHistory,
     fetchScanHistory, saveScanToBackend,
     gamification, setGamification,
+    reportStats,
     simulatedLogs, setSimulatedLogs,
     selectedReport, setSelectedReport,
     selectedCountry, setSelectedCountry,

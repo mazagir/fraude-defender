@@ -43,6 +43,18 @@ const RISK_COLORS: Record<string, string> = {
   medio: "text-yellow-400", medium: "text-yellow-400", bajo: "text-emerald-400", low: "text-emerald-400",
 };
 
+const STATUS_STYLES: Record<string, string> = {
+  verified: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+  pending: "text-yellow-400 bg-yellow-500/10 border-yellow-500/20",
+  rejected: "text-red-400 bg-red-500/10 border-red-500/20",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  verified: "Verificado",
+  pending: "Pendiente",
+  rejected: "Rechazado",
+};
+
 export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps) {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
@@ -115,6 +127,15 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
     fetchTab();
   };
 
+  const moderateReport = async (id: number, status: "verified" | "rejected") => {
+    await fetch(`${API_BASE}/api/v1/reportes/${id}/moderar`, {
+      method: "PATCH",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    fetchTab();
+  };
+
   return (
     <div className="min-h-[calc(100vh-80px)] flex flex-col">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
@@ -157,7 +178,7 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
         <DataView
           tab={tab} data={data} page={page} setPage={setPage}
           search={search} setSearch={setSearch} onSearch={handleSearch}
-          onToggleUser={toggleUser} onDeleteUser={deleteUser} onDeleteReport={deleteReport}
+          onToggleUser={toggleUser} onDeleteUser={deleteUser} onDeleteReport={deleteReport} onModerateReport={moderateReport}
         />
       )}
     </div>
@@ -236,10 +257,11 @@ function DashboardView({ data }: { data: DashboardData }) {
 }
 
 
-function DataView({ tab, data, page, setPage, search, setSearch, onSearch, onToggleUser, onDeleteUser, onDeleteReport }: {
+function DataView({ tab, data, page, setPage, search, setSearch, onSearch, onToggleUser, onDeleteUser, onDeleteReport, onModerateReport }: {
   tab: Tab; data: PaginatedData; page: number; setPage: (p: number) => void;
   search: string; setSearch: (s: string) => void; onSearch: () => void;
   onToggleUser: (id: number) => void; onDeleteUser: (id: number, email: string) => void; onDeleteReport: (id: number) => void;
+  onModerateReport: (id: number, status: "verified" | "rejected") => void;
 }) {
   return (
     <div className="space-y-4">
@@ -253,7 +275,7 @@ function DataView({ tab, data, page, setPage, search, setSearch, onSearch, onTog
         <div className="overflow-x-auto">
           {tab === "users" && <UsersTable data={data} onToggle={onToggleUser} onDelete={onDeleteUser} />}
           {tab === "scans" && <ScansTable data={data} />}
-          {tab === "reports" && <ReportsTable data={data} onDelete={onDeleteReport} />}
+          {tab === "reports" && <ReportsTable data={data} onDelete={onDeleteReport} onModerate={onModerateReport} />}
           {tab === "audit" && <AuditTable data={data} />}
         </div>
       </div>
@@ -359,35 +381,51 @@ function ScansTable({ data }: { data: PaginatedData }) {
 }
 
 
-function ReportsTable({ data, onDelete }: { data: PaginatedData; onDelete: (id: number) => void }) {
+function ReportsTable({ data, onDelete, onModerate }: { data: PaginatedData; onDelete: (id: number) => void; onModerate: (id: number, status: "verified" | "rejected") => void }) {
   return (
     <table className="w-full text-left">
       <thead>
         <tr className="border-b border-slate-800 bg-slate-950/60">
-          {["ID", "Dominio/Tel", "Descripcion", "Riesgo", "Score", "Fecha", "Acciones"].map((h) => (
+          {["ID", "Dominio/Tel", "Descripcion", "Riesgo", "Score", "Estado", "Fecha", "Acciones"].map((h) => (
             <th key={h} className="px-4 py-3 text-[9px] uppercase tracking-widest font-bold text-slate-400">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {data.items.map((r) => (
-          <tr key={String(r.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
-            <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(r.id)}</td>
-            <td className="px-4 py-3 text-[11px] text-slate-400 font-mono">{String(r.domain || r.phone_number || "-")}</td>
-            <td className="px-4 py-3 text-[11px] text-slate-400 max-w-[180px] truncate">{String(r.description)}</td>
-            <td className="px-4 py-3">
-              <span className={`text-[9px] font-bold uppercase ${RISK_COLORS[String(r.risk_level)] || "text-slate-400"}`}>{String(r.risk_level)}</span>
-            </td>
-            <td className="px-4 py-3 text-xs font-mono font-bold text-cyan-400">{String(r.risk_score ?? "-")}</td>
-            <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
-              {r.created_at ? new Date(r.created_at as string).toLocaleDateString() : "-"}
-            </td>
-            <td className="px-4 py-3">
-              <button onClick={() => onDelete(r.id as number)} className="text-[9px] font-bold uppercase px-2 py-1 rounded border border-red-500/20 text-red-400 hover:bg-red-950/20 cursor-pointer">Eliminar</button>
-            </td>
-          </tr>
-        ))}
-        {data.items.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">Sin reportes</td></tr>}
+        {data.items.map((r) => {
+          const estado = String(r.status || "pending");
+          return (
+            <tr key={String(r.id)} className="border-b border-slate-900 hover:bg-slate-900/30 transition-colors">
+              <td className="px-4 py-3 text-xs font-mono text-slate-400">{String(r.id)}</td>
+              <td className="px-4 py-3 text-[11px] text-slate-400 font-mono">{String(r.domain || r.phone_number || "-")}</td>
+              <td className="px-4 py-3 text-[11px] text-slate-400 max-w-[180px] truncate">{String(r.description)}</td>
+              <td className="px-4 py-3">
+                <span className={`text-[9px] font-bold uppercase ${RISK_COLORS[String(r.risk_level)] || "text-slate-400"}`}>{String(r.risk_level)}</span>
+              </td>
+              <td className="px-4 py-3 text-xs font-mono font-bold text-cyan-400">{String(r.risk_score ?? "-")}</td>
+              <td className="px-4 py-3">
+                <span className={`text-[9px] font-bold uppercase px-2 py-1 rounded border ${STATUS_STYLES[estado] || "text-slate-400 border-slate-700"}`}>
+                  {STATUS_LABELS[estado] || estado}
+                </span>
+              </td>
+              <td className="px-4 py-3 text-[10px] text-slate-400 font-mono">
+                {r.created_at ? new Date(r.created_at as string).toLocaleDateString() : "-"}
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {estado !== "verified" && (
+                    <button onClick={() => onModerate(r.id as number, "verified")} className="text-[9px] font-bold uppercase px-2 py-1 rounded border border-emerald-500/20 text-emerald-400 hover:bg-emerald-950/20 cursor-pointer">Verificar</button>
+                  )}
+                  {estado !== "rejected" && (
+                    <button onClick={() => onModerate(r.id as number, "rejected")} className="text-[9px] font-bold uppercase px-2 py-1 rounded border border-orange-500/20 text-orange-400 hover:bg-orange-950/20 cursor-pointer">Rechazar</button>
+                  )}
+                  <button onClick={() => onDelete(r.id as number)} className="text-[9px] font-bold uppercase px-2 py-1 rounded border border-red-500/20 text-red-400 hover:bg-red-950/20 cursor-pointer">Eliminar</button>
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+        {data.items.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-slate-400">Sin reportes</td></tr>}
       </tbody>
     </table>
   );

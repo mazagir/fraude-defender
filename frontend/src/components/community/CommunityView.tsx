@@ -7,7 +7,7 @@ interface CommunityViewProps {
   selectedCountry: string;
   setSelectedCountry: (c: string) => void;
   latamThreats: Record<string, { threatType: string; attacks: number; risk: string }>;
-  onCreateReport: (payload: Record<string, unknown>) => Promise<void>;
+  onCreateReport: (payload: Record<string, unknown>) => Promise<{ ok: boolean; message?: string; duplicate?: boolean } | void>;
   token: string | null;
 }
 
@@ -18,12 +18,15 @@ export default function CommunityView({
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ phone_number: "", domain: "", bank_account: "", description: "" });
   const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleReport = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
+    setSuccessMsg("");
     if (!form.description.trim()) return;
     if (!form.phone_number && !form.domain && !form.bank_account) {
-      alert("Por favor ingresa al menos un indicador (teléfono, dominio o cuenta bancaria).");
+      setErrorMsg("Por favor ingresa al menos un indicador (teléfono, dominio o cuenta bancaria).");
       return;
     }
 
@@ -43,13 +46,17 @@ export default function CommunityView({
       risk_level: calculatedLevel,
     };
 
-    await onCreateReport(payload);
-    setSuccessMsg("¡Reporte enviado exitosamente a la comunidad!");
+    const result = await onCreateReport(payload);
+    if (result && !result.ok) {
+      setErrorMsg(result.message || "No se pudo enviar el reporte.");
+      return;
+    }
+    setSuccessMsg(result?.message || "¡Reporte enviado exitosamente a la comunidad!");
     setForm({ phone_number: "", domain: "", bank_account: "", description: "" });
     setTimeout(() => {
       setSuccessMsg("");
       setShowForm(false);
-    }, 2000);
+    }, 3000);
   };
 
   // Extract statistics
@@ -140,8 +147,16 @@ export default function CommunityView({
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   className="w-full bg-[#05070c] border border-slate-850 rounded-xl px-4 py-3 text-xs text-slate-200 outline-none focus:border-red-500/30 transition-colors"
                   required
+                  minLength={10}
+                  maxLength={2000}
                 />
               </div>
+
+              {errorMsg && (
+                <div className="p-3 bg-red-950/20 border border-red-500/20 rounded-xl text-xs text-red-400 font-bold flex items-center gap-2">
+                  <FaExclamationTriangle /> {errorMsg}
+                </div>
+              )}
 
               {successMsg && (
                 <div className="p-3 bg-emerald-950/20 border border-emerald-500/20 rounded-xl text-xs text-emerald-400 font-bold flex items-center gap-2">

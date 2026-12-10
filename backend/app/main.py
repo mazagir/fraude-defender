@@ -40,8 +40,8 @@ from app.models.db import FraudReport, User, ScanHistory, AuditLog
 def _run_migrations() -> None:
     """Migración automática de columnas nuevas al arrancar.
 
-    Es idempotente y acompaña a la migración de Alembic 0002. Se mantiene para
-    que Render (que arranca la app sin ejecutar `alembic upgrade`) no intente
+    Es idempotente y acompaña a las migraciones de Alembic 0002/0003. Se mantiene
+    para que Render (que arranca la app sin ejecutar `alembic upgrade`) no intente
     leer columnas inexistentes.
     """
     columnas_fraude = {
@@ -97,6 +97,21 @@ def _run_migrations() -> None:
             logger.info("Migración de columnas ejecutada correctamente.")
     except Exception as e:
         logger.error(f"Error en migración de columnas: {e}")
+
+    # Backfill 2.3: los reportes históricos (sin dedup_hash) ya eran públicos,
+    # así que se marcan como verificados para no vaciar el feed al activar el
+    # filtro de reportes verificados. Los reportes nuevos siempre llevan hash.
+    try:
+        with engine.begin() as conn:
+            resultado = conn.execute(text(
+                "UPDATE fraud_reports SET status='verified', "
+                "verified_at=COALESCE(verified_at, created_at), "
+                "verified_by=COALESCE(verified_by, 'migracion_2.3') "
+                "WHERE status='pending' AND dedup_hash IS NULL"
+            ))
+            logger.info("Backfill 2.3 ejecutado: %s reportes legacy verificados.", resultado.rowcount)
+    except Exception as e:
+        logger.warning(f"No se pudo ejecutar el backfill 2.3: {e}")
 
 
 def _check_production_safety() -> None:

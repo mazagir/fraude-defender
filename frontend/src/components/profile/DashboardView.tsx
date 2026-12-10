@@ -29,6 +29,7 @@ interface DashboardViewProps {
   userReputation: number;
   userLevel: string;
   unlockedBadges: string[];
+  reportStats?: { total: number; verified: number; pending: number; rejected: number; duplicates: number; reputation: number } | null;
   setAuthMode: (m: string) => void;
   streak: number;
   mfaActive: boolean;
@@ -144,7 +145,7 @@ const getSeverityConfig = (severity: string) =>
 export default function DashboardView({
   token, user, reports, scanHistory,
   userReputation, userLevel, unlockedBadges,
-  setAuthMode, streak,
+  setAuthMode, streak, reportStats,
   mfaActive, mfaQrCode, mfaSecret, mfaUri, showMfaSetup, setShowMfaSetup,
   mfaVerifyCode, setMfaVerifyCode,
   setupMfa, enableMfa, disableMfa, verifyMfaLogin, mfaPartialToken,
@@ -465,6 +466,15 @@ export default function DashboardView({
               <FaFire className="text-orange-400 text-xs" />
               <span className="text-[10px] font-bold text-orange-400">{streak} día{streak !== 1 ? "s" : ""} de racha</span>
               <span className="text-[9px] text-slate-400 font-mono">· ¡Sigue así!</span>
+            </div>
+          )}
+          {token && reportStats && (
+            <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[9px] font-mono">
+              <span className="text-emerald-400">{reportStats.verified} verificados</span>
+              <span className="text-yellow-400">{reportStats.pending} pendientes</span>
+              {reportStats.duplicates > 0 && (
+                <span className="text-cyan-400">{reportStats.duplicates} corroboraciones</span>
+              )}
             </div>
           )}
           {isGuest && (

@@ -32,16 +32,19 @@ export interface UserData {
 
 export interface FraudReport {
   id: number;
-  titulo: string;
-  tipo: string;
-  descripcion: string;
-  url?: string;
-  riesgo: string;
-  score: number;
-  creado_en: string;
-  usuario_id?: number;
-  ubicacion?: string;
-  pais?: string;
+  phone_number?: string | null;
+  bank_account?: string | null;
+  domain?: string | null;
+  description: string;
+  risk_level: string;
+  risk_score: number;
+  malicious_indicators?: string | null;
+  status?: 'pending' | 'verified' | 'rejected';
+  source?: string;
+  report_count?: number;
+  verified_at?: string | null;
+  created_at: string;
+  user_id?: number | null;
 }
 
 export interface ScanHistoryEntry {

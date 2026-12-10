@@ -32,6 +32,7 @@ export default function App() {
     token, user, activeTab, setActiveTab, reports, scanResult, setScanResult, scanHistory,
     criticalAlertResult, setCriticalAlertResult, showGuestBanner, setShowGuestBanner,
     showReportSuccessModal, setShowReportSuccessModal, authMode, setAuthMode, isDeveloperMode, setIsDeveloperMode, gamification, streak,
+    reportStats,
     isSidebarOpen, setIsSidebarOpen, loading, error, isSimulatingAttack, scanType, setScanType,
     scanInput, setScanInput, emailDetails, setEmailDetails, selectedQrCase, setSelectedQrCase,
     isScanning, scanLogs, simulatedLogs, selectedReport, setSelectedReport, selectedCountry,
@@ -114,7 +115,7 @@ export default function App() {
             )}
             {activeTab === "dashboard" && (
               <motion.div key="dashboard" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-                <DashboardView token={token} user={user} reports={reports} scanHistory={scanHistory} userReputation={gamification.reputation} userLevel={gamification.level} unlockedBadges={gamification.badges} setAuthMode={setAuthMode} streak={streak} mfaActive={mfaActive} mfaQrCode={mfaQrCode} mfaSecret={mfaSecret} mfaUri={mfaUri} showMfaSetup={showMfaSetup} setShowMfaSetup={setShowMfaSetup} mfaVerifyCode={mfaVerifyCode} setMfaVerifyCode={setMfaVerifyCode} setupMfa={setupMfa} enableMfa={enableMfa} disableMfa={disableMfa} verifyMfaLogin={verifyMfaLogin} mfaPartialToken={mfaPartialToken} />
+                <DashboardView token={token} user={user} reports={reports} scanHistory={scanHistory} userReputation={gamification.reputation} userLevel={gamification.level} unlockedBadges={gamification.badges} setAuthMode={setAuthMode} streak={streak} reportStats={reportStats} mfaActive={mfaActive} mfaQrCode={mfaQrCode} mfaSecret={mfaSecret} mfaUri={mfaUri} showMfaSetup={showMfaSetup} setShowMfaSetup={setShowMfaSetup} mfaVerifyCode={mfaVerifyCode} setMfaVerifyCode={setMfaVerifyCode} setupMfa={setupMfa} enableMfa={enableMfa} disableMfa={disableMfa} verifyMfaLogin={verifyMfaLogin} mfaPartialToken={mfaPartialToken} />
               </motion.div>
             )}
             {activeTab === "community" && (

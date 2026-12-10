@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field, validator
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime
 
 class FraudReportCreate(BaseModel):
@@ -26,6 +26,32 @@ class FraudReportResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class ReportModerationUpdate(BaseModel):
+    status: Literal["verified", "rejected"]
+    note: Optional[str] = Field(default=None, max_length=500)
+
+
+class ReportModerationResponse(BaseModel):
+    id: int
+    status: str
+    verified_at: Optional[datetime] = None
+    verified_by: Optional[str] = None
+    moderation_note: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class ReportStatsResponse(BaseModel):
+    total: int
+    verified: int
+    pending: int
+    rejected: int
+    duplicates: int
+    reputation: int
+
 
 class UsuarioCreate(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=120)

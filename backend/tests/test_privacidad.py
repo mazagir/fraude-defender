@@ -37,6 +37,7 @@ def _seed_reporte() -> None:
         risk_level="HIGH",
         risk_score=70,
         malicious_indicators="Demo",
+        status="verified",
         created_at=datetime.datetime.now(datetime.timezone.utc),
     ))
     db.commit()

@@ -2,16 +2,31 @@ import logging
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
-from typing import List
-from app.api.deps import get_db, obtener_autenticacion_dual
+from typing import Optional
+from app.api.deps import (
+    get_db,
+    get_usuario_actual,
+    get_usuario_opcional,
+    obtener_autenticacion_dual,
+    verificar_admin,
+)
 from app.models.db import User
-from app.models.schemas import FraudReportCreate, FraudReportResponse, AnalysisRequest, PaginatedResponse
+from app.models.schemas import (
+    AnalysisRequest,
+    FraudReportCreate,
+    FraudReportResponse,
+    ReportModerationResponse,
+    ReportModerationUpdate,
+    ReportStatsResponse,
+)
 from app.services.gemini_service import GeminiService
 from app.services.event_bus import event_bus, build_event
 from app.services.reports import (
     listar_reportes as service_listar,
     crear_reporte as service_crear,
     eliminar_reporte as service_eliminar,
+    moderar_reporte as service_moderar,
+    estadisticas_usuario as service_estadisticas,
     registrar_ejecucion_contramedida as service_registrar_contramedida,
     obtener_telemetria_defensa as service_obtener_telemetria
 )
@@ -26,27 +41,55 @@ logger = logging.getLogger("agielshield.reports")
 def listar_reportes(
     page: int = Query(default=1, ge=1, le=500),
     page_size: int = Query(default=50, ge=1, le=200),
+    estado: Optional[str] = Query(default=None, pattern="^(pending|verified|rejected)$"),
     db: Session = Depends(get_db), 
     _: User = Depends(obtener_autenticacion_dual)
 ):
     """
     Lista paginada de reportes de fraude en orden cronológico descendente.
     Soporta autenticación por token JWT o API Key de integración (X-API-KEY).
+    Permite filtrar por estado de moderación con ?estado=pending|verified|rejected.
     """
-    return service_listar(db, page=page, page_size=page_size)
+    return service_listar(db, page=page, page_size=page_size, estado=estado)
+
+@router.get("/mi-reputacion", response_model=ReportStatsResponse, status_code=status.HTTP_200_OK)
+def mi_reputacion(
+    db: Session = Depends(get_db),
+    usuario: User = Depends(get_usuario_actual),
+):
+    """Estadísticas y reputación del usuario autenticado por sus reportes."""
+    return service_estadisticas(db, usuario.id)
+
+@router.patch("/{reporte_id}/moderar", response_model=ReportModerationResponse, status_code=status.HTTP_200_OK)
+def moderar_reporte(
+    reporte_id: int,
+    body: ReportModerationUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(verificar_admin),
+):
+    """Verifica o rechaza un reporte. Requiere rol admin o super_admin."""
+    return service_moderar(
+        reporte_id=reporte_id,
+        db=db,
+        estado=body.status,
+        moderador_email=admin.email,
+        nota=body.note,
+    )
 
 @router.post("", response_model=FraudReportResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 def crear_reporte(
     request: Request,
     reporte_in: FraudReportCreate, 
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Optional[User] = Depends(get_usuario_opcional),
 ):
     """
     Registra un nuevo indicador de compromiso (IoC) y calcula el riesgo automáticamente.
+    Si hay sesión válida, el reporte queda asociado al usuario para reputación.
     Rate limit: 30/min.
     """
-    return service_crear(reporte_in, db)
+    return service_crear(reporte_in, db, user_id=usuario.id if usuario else None)
 
 @router.delete("/{reporte_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("30/minute")
@@ -97,10 +140,10 @@ def listar_reportes_publicos(
     db: Session = Depends(get_db)
 ):
     """
-    Lista pública paginada de reportes. No requiere autenticación.
+    Lista pública paginada de reportes verificados. No requiere autenticación.
     Los teléfonos y cuentas bancarias se entregan enmascarados (minimización de datos personales).
     """
-    return service_listar(db, page=page, page_size=page_size, anonimizado=True)
+    return service_listar(db, page=page, page_size=page_size, anonimizado=True, estado="verified")
 
 
 @router.post("/simular-ataques", status_code=status.HTTP_201_CREATED)

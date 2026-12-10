@@ -62,6 +62,20 @@ def get_usuario_actual(
     return usuario
 
 
+def get_usuario_opcional(
+    token: str = Security(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    """Permite endpoints públicos que se enriquecen si hay sesión válida.
+
+    Sin token retorna None. Con token inválido/expirado responde 401 para no
+    ocultar problemas de autenticación.
+    """
+    if not token:
+        return None
+    return get_usuario_actual(token=token, db=db)
+
+
 def verificar_api_key(api_key: str = Security(api_key_header)) -> Optional[str]:
     """Verifica si la API Key proporcionada es válida."""
     if not api_key:

@@ -175,6 +175,7 @@ def list_reports(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     risk_level: Optional[str] = None,
+    estado: Optional[str] = Query(default=None, pattern="^(pending|verified|rejected)$"),
     search: Optional[str] = None,
     db: Session = Depends(get_db),
     admin: User = Depends(verificar_super_admin),
@@ -182,12 +183,28 @@ def list_reports(
     q = db.query(FraudReport)
     if risk_level:
         q = q.filter(FraudReport.risk_level == risk_level)
+    if estado:
+        q = q.filter(FraudReport.status == estado)
     if search:
         q = q.filter(FraudReport.description.ilike(f"%{search}%") | FraudReport.domain.ilike(f"%{search}%"))
     total = q.count()
     items = q.order_by(FraudReport.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
     return {
-        "items": [{"id": r.id, "phone_number": r.phone_number, "bank_account": r.bank_account, "domain": r.domain, "description": r.description[:120], "risk_level": r.risk_level, "risk_score": r.risk_score, "created_at": r.created_at.isoformat() if r.created_at else None} for r in items],
+        "items": [{
+            "id": r.id,
+            "phone_number": r.phone_number,
+            "bank_account": r.bank_account,
+            "domain": r.domain,
+            "description": r.description[:120],
+            "risk_level": r.risk_level,
+            "risk_score": r.risk_score,
+            "status": r.status,
+            "source": r.source,
+            "report_count": r.report_count,
+            "user_id": r.user_id,
+            "verified_at": r.verified_at.isoformat() if r.verified_at else None,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        } for r in items],
         "total": total, "page": page, "page_size": page_size, "pages": (total + page_size - 1) // page_size,
     }
 
@@ -242,18 +259,23 @@ def system_info(db: Session = Depends(get_db), admin: User = Depends(verificar_s
 
 @router.get("/leaderboard")
 def leaderboard(db: Session = Depends(get_db)):
-    """Ranking de usuarios por actividad real (análisis + reportes). Público."""
+    """Ranking de usuarios por actividad real (análisis + reportes verificados). Público."""
     users = db.query(User).filter(User.es_activo == True).all()
     rankings = []
     for u in users:
-        scans_count = db.query(func.count(ScanHistory.id)).filter(ScanHistory.user_id == u.id).scalar()
-        xp = scans_count * 10
+        scans_count = db.query(func.count(ScanHistory.id)).filter(ScanHistory.user_id == u.id).scalar() or 0
+        verified_reports = db.query(func.count(FraudReport.id)).filter(
+            FraudReport.user_id == u.id,
+            FraudReport.status == "verified",
+        ).scalar() or 0
+        xp = scans_count * 10 + verified_reports * 30
         if xp > 0:
             level = "Guardián" if xp >= 200 else "Vigilante" if xp >= 120 else "Novato"
             rankings.append({
                 "id": u.id,
                 "nombre": u.nombre,
                 "scans": scans_count,
+                "reports": verified_reports,
                 "xp": xp,
                 "level": level,
             })

@@ -40,5 +40,7 @@ def enmascarar_reporte_publico(reporte: FraudReport) -> dict[str, Any]:
         "risk_level": reporte.risk_level,
         "risk_score": reporte.risk_score,
         "malicious_indicators": reporte.malicious_indicators,
+        "report_count": reporte.report_count or 1,
+        "verified_at": reporte.verified_at,
         "created_at": reporte.created_at,
     }
