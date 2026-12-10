@@ -29,6 +29,29 @@ interface PaginatedData {
   pages: number;
 }
 
+interface IntelData {
+  integrations: {
+    configured_count: number;
+    degraded: boolean;
+    providers: Array<{ id: string; label: string; configured: boolean; required_env: string }>;
+  } | null;
+  ml: {
+    trained: boolean;
+    version: string | null;
+    labels: { total: number; verified: number; rejected: number } | null;
+    metrics: {
+      accuracy: number;
+      precision: number;
+      recall: number;
+      false_positives: number;
+      false_positive_rate: number;
+      evaluation: string;
+      holdout_size: number;
+    } | null;
+    reason: string | null;
+  } | null;
+}
+
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: "dashboard", icon: "📊", label: "Dashboard" },
   { id: "users", icon: "👥", label: "Usuarios" },
@@ -63,14 +86,23 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [systemInfo, setSystemInfo] = useState<Record<string, unknown> | null>(null);
+  const [intel, setIntel] = useState<IntelData | null>(null);
 
   const headers = { Authorization: `Bearer ${token}` };
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${API_BASE}/api/v1/admin/dashboard`, { headers });
-      if (r.ok) setDashboard(await r.json());
+      const [dashboardRes, integrationsRes, mlRes] = await Promise.all([
+        fetch(`${API_BASE}/api/v1/admin/dashboard`, { headers }),
+        fetch(`${API_BASE}/api/v1/integrations`),
+        fetch(`${API_BASE}/api/v1/ml/modelo`),
+      ]);
+      if (dashboardRes.ok) setDashboard(await dashboardRes.json());
+      setIntel({
+        integrations: integrationsRes.ok ? await integrationsRes.json() : null,
+        ml: mlRes.ok ? await mlRes.json() : null,
+      });
     } finally { setLoading(false); }
   }, [token]);
 
@@ -171,7 +203,7 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
         </div>
       )}
 
-      {!loading && tab === "dashboard" && dashboard && <DashboardView data={dashboard} />}
+      {!loading && tab === "dashboard" && dashboard && <DashboardView data={dashboard} intel={intel} />}
       {!loading && tab === "system" && systemInfo && <SystemView data={systemInfo} />}
 
       {!loading && data && (tab === "users" || tab === "scans" || tab === "reports" || tab === "audit") && (
@@ -186,7 +218,7 @@ export default function AdminConsole({ token, adminEmail, onLogout }: AdminProps
 }
 
 
-function DashboardView({ data }: { data: DashboardData }) {
+function DashboardView({ data, intel }: { data: DashboardData; intel: IntelData | null }) {
   const stats = [
     { label: "Usuarios totales", value: data.total_users, color: "text-cyan-400", bg: "from-cyan-500/10" },
     { label: "Activos", value: data.active_users, color: "text-emerald-400", bg: "from-emerald-500/10" },
@@ -206,6 +238,62 @@ function DashboardView({ data }: { data: DashboardData }) {
           </div>
         ))}
       </div>
+
+      {intel && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest">Integraciones externas</h3>
+              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                intel.integrations?.degraded
+                  ? "text-amber-300 bg-amber-500/10 border-amber-500/30"
+                  : "text-emerald-300 bg-emerald-500/10 border-emerald-500/30"
+              }`}>
+                {intel.integrations ? `${intel.integrations.configured_count}/5 activas` : "sin datos"}
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {(intel.integrations?.providers || []).map((p) => (
+                <div key={p.id} className="flex items-center justify-between text-[10px] font-mono">
+                  <span className="text-slate-400">{p.label}</span>
+                  <span className={p.configured ? "text-emerald-400" : "text-slate-500"}>
+                    {p.configured ? "configurada" : `falta ${p.required_env}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-bold text-slate-200 uppercase tracking-widest">Modelo ML y feedback</h3>
+              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                intel.ml?.trained
+                  ? "text-cyan-300 bg-cyan-500/10 border-cyan-500/30"
+                  : "text-slate-400 bg-slate-700/20 border-slate-600/30"
+              }`}>
+                {intel.ml?.trained ? `v${intel.ml.version}` : "fallback"}
+              </span>
+            </div>
+            {intel.ml?.trained && intel.ml.metrics ? (
+              <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                <div className="text-slate-400">Precisión <span className="text-cyan-300 font-bold">{(intel.ml.metrics.precision * 100).toFixed(1)}%</span></div>
+                <div className="text-slate-400">Recall <span className="text-cyan-300 font-bold">{(intel.ml.metrics.recall * 100).toFixed(1)}%</span></div>
+                <div className="text-slate-400">Exactitud <span className="text-emerald-300 font-bold">{(intel.ml.metrics.accuracy * 100).toFixed(1)}%</span></div>
+                <div className="text-slate-400">Falsos positivos <span className="text-amber-300 font-bold">{intel.ml.metrics.false_positives}</span></div>
+                <div className="text-slate-400 col-span-2">
+                  Etiquetas: {intel.ml.labels?.verified || 0} verificadas / {intel.ml.labels?.rejected || 0} rechazadas
+                  · {intel.ml.metrics.evaluation === "holdout" ? `holdout ${intel.ml.metrics.holdout_size}` : "in-sample"}
+                </div>
+              </div>
+            ) : (
+              <p className="text-[10px] text-slate-400 leading-relaxed">
+                {intel.ml?.reason || "Aún no hay suficientes reportes moderados para entrenar el modelo."}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-[#070911] border border-slate-800/80 rounded-xl p-5">

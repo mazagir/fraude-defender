@@ -13,6 +13,40 @@ export interface DomainVerdict {
   score: number | null;
 }
 
+export interface IntegrationProviderResult {
+  provider: string;
+  label: string;
+  status: 'ok' | 'not_configured' | 'error' | string;
+  malicious: boolean | null;
+  risk_score: number;
+  detections: number;
+  summary: string;
+  details?: Record<string, unknown>;
+}
+
+export interface IntegrationsResult {
+  url: string;
+  host: string | null;
+  status: string;
+  verdict: 'malicious' | 'unknown' | 'unavailable' | string;
+  risk_score: number;
+  level: Severity;
+  summary: string;
+  providers: IntegrationProviderResult[];
+  configured_count: number;
+  degraded: boolean;
+  cached?: boolean;
+}
+
+export interface MLPrediction {
+  probabilidad: number;
+  nivel: Severity;
+  entrenado: boolean;
+  metodo: string;
+  modelo_version: string | null;
+  motivo?: string | null;
+}
+
 export interface ScanResult {
   score: number;
   level: Severity;
@@ -22,6 +56,8 @@ export interface ScanResult {
   posible_fraude?: boolean;
   tipo_fraude_probable?: string | null;
   veredicto_dominio?: DomainVerdict | null;
+  integraciones?: IntegrationsResult | null;
+  modelo_ml?: MLPrediction | null;
 }
 
 export interface UserData {

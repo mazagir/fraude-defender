@@ -20,6 +20,8 @@ from app.models.schemas import (
     ReportStatsResponse,
 )
 from app.services.gemini_service import GeminiService
+from app.services.integrations import enriquecer_url, nivel_desde_score
+from app.services.ml_model import predecir_texto
 from app.services.event_bus import event_bus, build_event
 from app.services.reports import (
     listar_reportes as service_listar,
@@ -171,6 +173,39 @@ async def analizar_sospecha(
     """
     service = GeminiService()
     resultado = await service.analizar_sospecha(tipo=req_body.tipo, contenido=req_body.contenido)
+
+    # Fase 2.4: enriquecimiento con integraciones externas. Sin claves
+    # configuradas responde en modo degradado y no altera el resultado local.
+    if req_body.tipo == "url":
+        try:
+            integraciones = await enriquecer_url(req_body.contenido)
+            resultado["integraciones"] = integraciones
+            if integraciones.get("verdict") == "malicious":
+                resultado["score"] = max(
+                    int(resultado.get("score") or 0),
+                    int(integraciones.get("risk_score") or 0),
+                )
+                resultado["level"] = nivel_desde_score(resultado["score"])
+                resultado["posible_fraude"] = True
+                indicadores = resultado.setdefault("indicators", [])
+                if isinstance(indicadores, list):
+                    indicadores.append(
+                        "Coincidencia en integraciones externas de threat intelligence."
+                    )
+        except Exception as exc:  # noqa: BLE001 - nunca tumbar el análisis
+            logger.warning("Enriquecimiento de integraciones falló: %s", type(exc).__name__)
+
+    # Fase 2.6: probabilidad del modelo propio (o fallback heurístico si aún
+    # no hay suficientes reportes moderados para entrenar).
+    try:
+        resultado["modelo_ml"] = predecir_texto(
+            db,
+            tipo=req_body.tipo,
+            contenido=req_body.contenido,
+            risk_score=resultado.get("score"),
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Predicción ML falló: %s", type(exc).__name__)
 
     await event_bus.publish("telemetry", build_event(
         event_type="IOC_MATCH",

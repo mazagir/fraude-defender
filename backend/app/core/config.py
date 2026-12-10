@@ -59,6 +59,23 @@ class Settings:
     NEON_DATABASE_URL: str | None = os.getenv("NEON_DATABASE_URL")
     GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
+    # ── Integraciones de threat intelligence (Fase 2.4) ──────────────────
+    # Todas son opcionales: sin clave el proveedor queda "not_configured" y
+    # el análisis continúa con heurísticas locales (degradación segura).
+    INTEGRATIONS_ENABLED: bool = _env_bool("INTEGRATIONS_ENABLED", "true")
+    INTEGRATIONS_TIMEOUT_SECONDS: float = float(os.getenv("INTEGRATIONS_TIMEOUT_SECONDS", "4"))
+    INTEGRATIONS_CACHE_TTL_SECONDS: int = int(os.getenv("INTEGRATIONS_CACHE_TTL_SECONDS", "900"))
+    GSB_API_KEY: str | None = os.getenv("GSB_API_KEY") or None
+    VIRUSTOTAL_API_KEY: str | None = os.getenv("VIRUSTOTAL_API_KEY") or None
+    URLSCAN_API_KEY: str | None = os.getenv("URLSCAN_API_KEY") or None
+    PHISHTANK_API_KEY: str | None = os.getenv("PHISHTANK_API_KEY") or None
+    APWG_FEED_URL: str | None = os.getenv("APWG_FEED_URL") or None
+    APWG_API_KEY: str | None = os.getenv("APWG_API_KEY") or None
+
+    # ── Modelo ML propio (Fase 2.6) ──────────────────────────────────────
+    ML_MIN_LABELS: int = int(os.getenv("ML_MIN_LABELS", "10"))
+    ML_CACHE_TTL_SECONDS: int = int(os.getenv("ML_CACHE_TTL_SECONDS", "60"))
+
     API_KEYS: list[str] = _load_api_keys(ENVIRONMENT)
 
     WS_AUTH_REQUIRED: bool = _env_bool("WS_AUTH_REQUIRED", "true")

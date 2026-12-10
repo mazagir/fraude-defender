@@ -159,31 +159,40 @@ class DomainVerificationService:
 
                 # Base de comparación de la marca (sin TLD): "bancolombia", "nequi"
                 base_marca = re.sub(r"\.[a-z]{2,3}(\.[a-z]{2})?$", "", dom_lim)
+                bases_marca = list(dict.fromkeys(
+                    [base_marca] + [a for a in brand.get("aliases", []) if a]
+                ))
 
-                # CANDIDATO por palabra de marca dentro del host (marca usurpada en dominio extraño)
-                # ej: "bancolombia-seguro.top" contiene el token "bancolombia" pero NO es .bancolombia.com
-                marca_incrustada = any(base_marca == tok for tok in tokens_host)
+                for base in bases_marca:
+                    # CANDIDATO por palabra de marca dentro del host
+                    # ej: "bancolombia-seguro.top" contiene "bancolombia" pero NO es .bancolombia.com
+                    marca_incrustada = any(base == tok for tok in tokens_host)
 
-                # CANDIDATO por proximidad de un token (typosquat lingüístico)
-                proximidad = False
-                menor_lev = 99
-                for tok in tokens_host:
-                    if self._es_typosquat(tok, base_marca):
-                        prox, levp = True, _levenstein(tok, base_marca)
-                        if levp < menor_lev:
-                            menor_lev = levp
-                        proximidad = True
+                    # CANDIDATO por proximidad de un token (typosquat lingüístico)
+                    proximidad = False
+                    menor_lev = 99
+                    for tok in tokens_host:
+                        if self._es_typosquat(tok, base):
+                            levp = _levenstein(tok, base)
+                            if levp < menor_lev:
+                                menor_lev = levp
+                            proximidad = True
 
-                if marca_incrustada or proximidad:
-                    lev_efectivo = 0 if marca_incrustada else menor_lev
-                    sim_efectiva = 1.0 if marca_incrustada else _similitud(
-                        min(tokens_host, key=lambda t: _levenstein(t, base_marca)), base_marca)
-                    if sim_efectiva > mejor_similitud:
-                        mejor_similitud = sim_efectiva
-                        mejor_leven = lev_efectivo
-                        mejor_marca = brand["name"]
-                        mejor_dominio = dominio_oficial
-                        coincidencias.append((brand["name"], dominio_oficial, lev_efectivo))
+                    if marca_incrustada or proximidad:
+                        lev_efectivo = 0 if marca_incrustada else menor_lev
+                        if marca_incrustada:
+                            sim_efectiva = 1.0
+                        elif tokens_host:
+                            sim_efectiva = _similitud(
+                                min(tokens_host, key=lambda t: _levenstein(t, base)), base)
+                        else:
+                            sim_efectiva = 0.0
+                        if sim_efectiva > mejor_similitud:
+                            mejor_similitud = sim_efectiva
+                            mejor_leven = lev_efectivo
+                            mejor_marca = brand["name"]
+                            mejor_dominio = dominio_oficial
+                            coincidencias.append((brand["name"], dominio_oficial, lev_efectivo))
 
         posible_imitacion = bool(mejor_marca)
 

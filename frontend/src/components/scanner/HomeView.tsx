@@ -377,6 +377,92 @@ export default function HomeView({
                 </div>
               )}
 
+              {scanResult.integraciones && (
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 mt-4 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm">🌐</span>
+                    <h5 className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
+                      Integraciones externas (Fase 2.4)
+                    </h5>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border ${
+                      scanResult.integraciones.verdict === 'malicious'
+                        ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                        : scanResult.integraciones.degraded
+                          ? 'bg-slate-700/20 border-slate-600/30 text-slate-400'
+                          : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    }`}>
+                      {scanResult.integraciones.verdict === 'malicious'
+                        ? 'Coincidencia maliciosa'
+                        : scanResult.integraciones.degraded
+                          ? 'Modo degradado'
+                          : 'Sin coincidencias'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">{scanResult.integraciones.summary}</p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {scanResult.integraciones.providers.map((prov) => (
+                      <span
+                        key={prov.provider}
+                        title={prov.summary}
+                        className={`px-2 py-1 rounded-lg border text-[9px] font-mono ${
+                          prov.malicious
+                            ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                            : prov.status === 'not_configured'
+                              ? 'bg-slate-800/50 border-slate-700/50 text-slate-500'
+                              : prov.status === 'error'
+                                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        }`}
+                      >
+                        {prov.label}
+                        {prov.status === 'not_configured'
+                          ? ' · sin clave'
+                          : prov.status === 'error'
+                            ? ' · error'
+                            : prov.malicious
+                              ? ` · ${prov.detections || 1} detección(es)`
+                              : ' · limpio'}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {scanResult.modelo_ml && (
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 mt-4 space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm">🧠</span>
+                    <h5 className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
+                      Modelo ML propio (Fase 2.6)
+                    </h5>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border ${
+                      scanResult.modelo_ml.entrenado
+                        ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300'
+                        : 'bg-slate-700/20 border-slate-600/30 text-slate-400'
+                    }`}>
+                      {scanResult.modelo_ml.entrenado ? 'Modelo entrenado' : 'Fallback heurístico'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Probabilidad de fraude</span>
+                    <span className="font-mono font-bold text-slate-200">
+                      {(scanResult.modelo_ml.probabilidad * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-red-500 transition-all duration-700"
+                      style={{ width: `${Math.min(100, Math.max(0, scanResult.modelo_ml.probabilidad * 100))}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-500 font-mono">
+                    {scanResult.modelo_ml.entrenado
+                      ? `Regresión logística · versión ${scanResult.modelo_ml.modelo_version}`
+                      : scanResult.modelo_ml.motivo || 'Aún no hay suficientes reportes moderados (verificados y rechazados) para entrenar.'}
+                  </p>
+                </div>
+              )}
+
               {!token && (
                 <div className="bg-gradient-to-r from-blue-950/40 to-slate-900 border border-blue-500/20 rounded-2xl p-5 mt-6 flex flex-col md:flex-row items-center justify-between gap-4">
                   <div className="space-y-1 text-center md:text-left">
