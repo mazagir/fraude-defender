@@ -69,6 +69,7 @@ class Settings:
     VIRUSTOTAL_API_KEY: str | None = os.getenv("VIRUSTOTAL_API_KEY") or None
     URLSCAN_API_KEY: str | None = os.getenv("URLSCAN_API_KEY") or None
     PHISHTANK_API_KEY: str | None = os.getenv("PHISHTANK_API_KEY") or None
+    URLHAUS_AUTH_KEY: str | None = os.getenv("URLHAUS_AUTH_KEY") or None
     APWG_FEED_URL: str | None = os.getenv("APWG_FEED_URL") or None
     APWG_API_KEY: str | None = os.getenv("APWG_API_KEY") or None
 

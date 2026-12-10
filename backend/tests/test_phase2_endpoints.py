@@ -33,7 +33,7 @@ def test_estado_integraciones_sin_secretos():
     assert response.status_code == 200
     data = response.json()
     assert set(data) >= {"enabled", "providers", "configured_count", "degraded"}
-    assert len(data["providers"]) == 5
+    assert len(data["providers"]) == 6
     for proveedor in data["providers"]:
         assert set(proveedor) == {"id", "label", "configured", "required_env"}
         assert proveedor["required_env"].isupper()

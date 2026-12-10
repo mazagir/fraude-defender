@@ -249,7 +249,7 @@ function DashboardView({ data, intel }: { data: DashboardData; intel: IntelData 
                   ? "text-amber-300 bg-amber-500/10 border-amber-500/30"
                   : "text-emerald-300 bg-emerald-500/10 border-emerald-500/30"
               }`}>
-                {intel.integrations ? `${intel.integrations.configured_count}/5 activas` : "sin datos"}
+                {intel.integrations ? `${intel.integrations.configured_count}/${intel.integrations.providers.length} activas` : "sin datos"}
               </span>
             </div>
             <div className="space-y-1.5">

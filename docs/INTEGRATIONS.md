@@ -9,13 +9,19 @@ proveedor de despliegue.
 Todas son opcionales. Sin clave, el proveedor queda en `not_configured` y el
 análisis continúa con heurísticas locales y el catálogo LATAM.
 
+**Solo APWG es de pago.** Las demás funcionan gratis para uso no comercial:
+Google Safe Browsing, VirusTotal (con cuota), URLScan (plan comunitario),
+PhishTank y URLhaus. Si no tienes membresía APWG, deja esas variables vacías y
+el resto sigue operando.
+
 | Proveedor | Variable | Uso |
 | --- | --- | --- |
 | Google Safe Browsing | `GSB_API_KEY` | `threatMatches:find` para URLs |
 | VirusTotal | `VIRUSTOTAL_API_KEY` | Reporte de URL (`/api/v3/urls/{id}`) |
 | URLScan.io | `URLSCAN_API_KEY` | Búsqueda de análisis previos |
 | PhishTank | `PHISHTANK_API_KEY` | `checkurl` de phishing confirmado |
-| APWG eCrime Exchange | `APWG_FEED_URL`, `APWG_API_KEY` | Feed JSON propio o convenido |
+| URLhaus (abuse.ch) | `URLHAUS_AUTH_KEY` | Base de URLs de malware |
+| APWG eCrime Exchange (opcional, de pago) | `APWG_FEED_URL`, `APWG_API_KEY` | Feed JSON por membresía |
 
 Variables de comportamiento:
 
@@ -73,10 +79,21 @@ Se consulta `checkurl` con un User-Agent descriptivo (`agielshield/2.0`). Para
 volumen alto, PhishTank recomienda descargar la base horaria en vez de consultar
 URL por URL.
 
-**APWG eCrime Exchange (`APWG_FEED_URL`, `APWG_API_KEY`)** — por membresía
+**URLhaus (`URLHAUS_AUTH_KEY`)** — gratis con Auth-Key
+
+1. Entrar a `auth.abuse.ch` y crear una cuenta (el Auth-Key es gratuito).
+2. Copiar el Auth-Key en `URLHAUS_AUTH_KEY`.
+
+Consulta `POST https://urlhaus-api.abuse.ch/v1/url/` y detecta URLs de malware.
+Es gratis para uso no comercial con principios de uso razonable. Sus términos
+prohíben usar los datos para entrenar modelos de IA; en AgielShield solo se usan
+para enriquecer el veredicto de una URL, nunca para entrenar el modelo ML.
+
+**APWG eCrime Exchange (`APWG_FEED_URL`, `APWG_API_KEY`)** — opcional, de pago
 
 - No existe una API pública abierta; el acceso al eCrime Exchange se obtiene
-  por membresía de APWG.
+  por membresía de APWG. **Si no la tienes, omite este proveedor**: URLhaus y
+  PhishTank cubren malware y phishing sin costo.
 - Con acceso, apuntar `APWG_FEED_URL` al endpoint JSON acordado y
   `APWG_API_KEY` al token Bearer si aplica.
 - Alternativa sin membresía: un colector propio envía indicadores a
@@ -92,15 +109,15 @@ Desde `backend`, con las claves ya cargadas en `.env`:
 python scripts/verificar_integraciones.py --url https://example.com
 ```
 
-El script muestra cada proveedor como `ok`, `sin clave` o `error`, con latencia
-y resumen, y **nunca imprime el valor de las claves**. Sale con código `1` si
+El script muestra cada proveedor como `ok`, `sin clave` o `error`, con un
+resumen, y **nunca imprime el valor de las claves**. Sale con código `1` si
 algún proveedor configurado falla.
 
 En producción:
 
 ```powershell
 $r = Invoke-RestMethod https://agishield-api.onrender.com/api/v1/integrations
-"$($r.configured_count)/5 configuradas, degradado=$($r.degraded)"
+"$($r.configured_count)/$($r.providers.Count) configuradas, degradado=$($r.degraded)"
 
 $body = @{ url = "https://example.com" } | ConvertTo-Json
 Invoke-RestMethod https://agishield-api.onrender.com/api/v1/integrations/enriquecer `
@@ -124,7 +141,7 @@ expone las claves, solo el nombre de la variable requerida.
 
 - `GET /api/v1/integrations`: estado público, sin claves.
 - `POST /api/v1/integrations/enriquecer`: `{ "url": "https://..." }` consulta
-  los cinco proveedores en paralelo, aplica caché y devuelve `verdict`
+  los seis proveedores en paralelo, aplica caché y devuelve `verdict`
   (`malicious`, `unknown`, `unavailable`), `risk_score` y detalle por proveedor.
 - `POST /api/v1/integrations/apwg/ingest`: ingesta autenticada (JWT o
   `X-API-KEY`) de indicadores para el colector APWG.

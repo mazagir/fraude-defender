@@ -365,6 +365,67 @@ async def consultar_phishtank(
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# URLhaus (abuse.ch) - gratis con Auth-Key, uso no comercial
+# ─────────────────────────────────────────────────────────────────────────────
+async def consultar_urlhaus(
+    url: str, client: Optional[httpx.AsyncClient] = None
+) -> dict:
+    provider, label = "urlhaus", "URLhaus (abuse.ch)"
+    api_key = getattr(settings, "URLHAUS_AUTH_KEY", None)
+    if not api_key:
+        return _resultado(provider, label, "not_configured", summary="Sin URLHAUS_AUTH_KEY configurada.")
+
+    cache_key = f"{provider}:{url}"
+    cached = _cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    try:
+        data = await _request_json(
+            "POST",
+            "https://urlhaus-api.abuse.ch/v1/url/",
+            client=client,
+            headers={"Auth-Key": api_key},
+            data={"url": url},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _error(provider, label, exc)
+
+    estado = data.get("query_status")
+    if estado == "ok":
+        resultado = _resultado(
+            provider,
+            label,
+            "ok",
+            malicious=True,
+            risk_score=88,
+            detections=1,
+            summary="URLhaus tiene la URL registrada como malware.",
+            details={
+                "threat": data.get("threat"),
+                "url_status": data.get("url_status"),
+                "tags": data.get("tags") or [],
+                "reference": data.get("urlhaus_reference"),
+            },
+        )
+    else:
+        resultado = _resultado(
+            provider,
+            label,
+            "ok",
+            malicious=False if estado == "no_results" else None,
+            summary=(
+                "URLhaus no tiene la URL registrada."
+                if estado == "no_results"
+                else f"URLhaus respondió '{estado}'."
+            ),
+            details={"query_status": estado},
+        )
+    _cache_set(cache_key, resultado)
+    return resultado
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # APWG eCrime Exchange (feed JSON configurable)
 # ─────────────────────────────────────────────────────────────────────────────
 def _normalizar_item_feed(item: Any) -> Optional[str]:
@@ -471,6 +532,7 @@ _PROVIDERS: list[tuple[str, str, Callable[..., Awaitable[dict]]]] = [
     ("virustotal", "VirusTotal", consultar_virustotal),
     ("urlscan", "URLScan.io", consultar_urlscan),
     ("phishtank", "PhishTank", consultar_phishtank),
+    ("urlhaus", "URLhaus (abuse.ch)", consultar_urlhaus),
     ("apwg", "APWG eCrime Exchange", consultar_apwg),
 ]
 
@@ -479,6 +541,7 @@ _REQUIRED_ENV = {
     "virustotal": "VIRUSTOTAL_API_KEY",
     "urlscan": "URLSCAN_API_KEY",
     "phishtank": "PHISHTANK_API_KEY",
+    "urlhaus": "URLHAUS_AUTH_KEY",
     "apwg": "APWG_FEED_URL",
 }
 

@@ -16,7 +16,7 @@ from app.services import integrations
 def _entorno_limpio(monkeypatch):
     integrations.limpiar_cache_integraciones()
     monkeypatch.setattr(settings, "INTEGRATIONS_ENABLED", True)
-    for nombre in ("GSB_API_KEY", "VIRUSTOTAL_API_KEY", "URLSCAN_API_KEY", "PHISHTANK_API_KEY", "APWG_FEED_URL", "APWG_API_KEY"):
+    for nombre in ("GSB_API_KEY", "VIRUSTOTAL_API_KEY", "URLSCAN_API_KEY", "PHISHTANK_API_KEY", "URLHAUS_AUTH_KEY", "APWG_FEED_URL", "APWG_API_KEY"):
         monkeypatch.setattr(settings, nombre, None)
     yield
     integrations.limpiar_cache_integraciones()
@@ -31,7 +31,7 @@ def test_estado_sin_claves_es_degradado_seguro():
     assert estado["enabled"] is True
     assert estado["configured_count"] == 0
     assert estado["degraded"] is True
-    assert len(estado["providers"]) == 5
+    assert len(estado["providers"]) == 6
     texto = str(estado).lower()
     assert "clave-falsa" not in texto
     assert all(p["configured"] is False for p in estado["providers"])
@@ -119,6 +119,36 @@ def test_phishtank_mock(monkeypatch):
     phish = next(p for p in resultado["providers"] if p["provider"] == "phishtank")
     assert phish["malicious"] is True
     assert phish["risk_score"] == 95
+    assert resultado["verdict"] == "malicious"
+
+
+def test_urlhaus_mock(monkeypatch):
+    monkeypatch.setattr(settings, "URLHAUS_AUTH_KEY", "clave-falsa")
+
+    async def handler(request: httpx.Request):
+        assert "urlhaus-api.abuse.ch" in request.url.host
+        assert request.headers.get("Auth-Key") == "clave-falsa"
+        return httpx.Response(
+            200,
+            json={
+                "query_status": "ok",
+                "threat": "malware_download",
+                "url_status": "online",
+                "tags": ["elf"],
+                "urlhaus_reference": "https://urlhaus.abuse.ch/url/1/",
+            },
+        )
+
+    async def ejecutar():
+        async with _cliente(handler) as client:
+            return await integrations.enriquecer_url("http://malware.example/payload", client=client)
+
+    resultado = asyncio.run(ejecutar())
+    urlhaus = next(p for p in resultado["providers"] if p["provider"] == "urlhaus")
+    assert urlhaus["status"] == "ok"
+    assert urlhaus["malicious"] is True
+    assert urlhaus["risk_score"] == 88
+    assert urlhaus["details"]["threat"] == "malware_download"
     assert resultado["verdict"] == "malicious"
 
 
