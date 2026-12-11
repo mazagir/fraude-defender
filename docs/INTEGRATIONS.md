@@ -101,6 +101,21 @@ para enriquecer el veredicto de una URL, nunca para entrenar el modelo ML.
   `ALLOWED_API_KEYS`) o un JWT de administrador. Los indicadores quedan en el
   feed en memoria del proceso.
 
+### Estado de activación (2026-12-10)
+
+| Proveedor | Local | Producción |
+| --- | --- | --- |
+| Google Safe Browsing | activo | activo |
+| VirusTotal | activo | activo |
+| URLScan.io | pendiente | pendiente |
+| PhishTank | pendiente | pendiente |
+| URLhaus | pendiente | pendiente |
+| APWG (opcional, de pago) | sin configurar | sin configurar |
+
+Producción quedó con `configured_count=2` y `degraded=false`. La clave de Safe
+Browsing está restringida a esa API y la de VirusTotal usa el plan gratuito
+(500 consultas/día, 4/minuto, solo uso no comercial).
+
 ### Comprobar que las claves funcionan
 
 Desde `backend`, con las claves ya cargadas en `.env`:
