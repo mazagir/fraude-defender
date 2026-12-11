@@ -109,12 +109,21 @@ para enriquecer el veredicto de una URL, nunca para entrenar el modelo ML.
 | VirusTotal | activo | activo |
 | URLScan.io | pendiente | pendiente |
 | PhishTank | pendiente | pendiente |
-| URLhaus | pendiente | pendiente |
+| URLhaus | activo | activo |
 | APWG (opcional, de pago) | sin configurar | sin configurar |
 
-Producción quedó con `configured_count=2` y `degraded=false`. La clave de Safe
+Producción quedó con `configured_count=3` y `degraded=false`. La clave de Safe
 Browsing está restringida a esa API y la de VirusTotal usa el plan gratuito
-(500 consultas/día, 4/minuto, solo uso no comercial).
+(500 consultas/día, 4/minuto, solo uso no comercial). URLhaus usa la Auth-Key
+gratuita de `auth.abuse.ch`.
+
+URLScan.io queda pendiente porque la cuenta recién creada no puede generar API
+keys hasta que deje de ser nueva (la propia web responde “tu cuenta es
+demasiado nueva”). Reintentar la creación de la clave más adelante.
+
+PhishTank queda pendiente porque el registro de nuevos usuarios está
+deshabilitado temporalmente en su web (2026-12-10). Reintentar cuando lo
+reactiven; el resto de integraciones no depende de PhishTank.
 
 ### Comprobar que las claves funcionan
 
