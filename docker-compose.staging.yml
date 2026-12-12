@@ -28,6 +28,8 @@ services:
       DB_PROVIDER: direct
       DATABASE_URL: postgresql+psycopg://agielshield:agielshield_staging_local@db:5432/agielshield_staging
       BACKEND_CORS_ORIGINS: http://localhost:5174
+    # Base Postgres nueva en staging: inicializa esquema antes de arrancar.
+    command: sh -c "python tools/init_db.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8001:8000"
     depends_on:

@@ -16,18 +16,36 @@ SUSPICIOUS_TLDS = [
     ".work", ".biz", ".online", ".live", ".gq", ".cf", ".tk", ".ml",
 ]
 
+# Palabras/frases con intención fraudulenta. Se evitan términos genéricos como
+# "pago", "deuda", "portal" o "verificar" porque generaban falsos positivos en
+# mensajes legítimos ("pago de la factura", "portal del cliente").
 FRAUD_PATTERNS = {
     "extortion": {
         "weight": 25,
-        "keywords": ["extorsion", "extorsion", "amenaza", "amenazar", "intimidar", "acoso", "difamar"],
+        "keywords": ["extorsion", "amenaza", "intimidacion", "intimidar", "acoso", "difamar"],
     },
     "loan_sharking": {
         "weight": 22,
-        "keywords": ["montadeudas", "gota a gota", "cobro", "deuda", "interes", "intereses", "pago"],
+        "keywords": [
+            "montadeudas",
+            "gota a gota",
+            "cobro abusivo",
+            "cobros abusivos",
+            "cobranza abusiva",
+            "intereses abusivos",
+            "embargo",
+        ],
     },
     "phishing": {
         "weight": 20,
-        "keywords": ["phishing", "suplantacion", "credenciales", "portal", "verificar", "otp"],
+        "keywords": [
+            "phishing",
+            "suplantacion",
+            "credenciales",
+            "otp",
+            "codigo de verificacion",
+            "codigo de seguridad",
+        ],
     },
     "malware": {
         "weight": 25,
@@ -38,6 +56,17 @@ FRAUD_PATTERNS = {
         "keywords": ["fraude", "estafa", "robo", "enganoso"],
     },
 }
+
+
+def coincide_keyword(texto_normalizado: str, keyword: str) -> bool:
+    """Coincidencia por límite de palabra, no por subcadena.
+
+    Permite plurales/variantes morfológicas al final (``amenaza`` -> ``amenazan``)
+    pero evita que ``pago`` coincida dentro de ``pagos``/``portal`` de forma
+    accidental, y que frases cortas aparezcan embebidas en otras palabras.
+    """
+    patron = r"(?<!\w)" + re.escape(keyword) + r"\w*"
+    return re.search(patron, texto_normalizado) is not None
 
 
 @dataclass(frozen=True)
@@ -139,7 +168,7 @@ class RiskHeuristicEngine:
         score = 0
 
         for fraud_type, rule in FRAUD_PATTERNS.items():
-            hits = [kw for kw in rule["keywords"] if kw in text]
+            hits = [kw for kw in rule["keywords"] if coincide_keyword(text, kw)]
             if hits or ioc.fraud_type == fraud_type:
                 matched_types.append(fraud_type)
                 matched_keywords.extend(hits[:3])

@@ -101,11 +101,18 @@ function ModalReporte({ onClose, onSuccess }: ModalReporteProps) {
 
     setLoading(true);
     try {
+      // El nivel de riesgo lo calcula el backend; no se envía desde el cliente.
+      const payload = {
+        phone_number: form.phone_number,
+        bank_account: form.bank_account,
+        domain: form.domain,
+        description: form.description,
+      };
       // IMPORTANTE: usar la misma ruta del App.jsx (incluye /api/v1)
       const res = await fetch(`${API}/api/v1/reportes/`, {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {

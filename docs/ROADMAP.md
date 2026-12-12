@@ -43,6 +43,20 @@ MFA, rate limiting, pruebas automatizadas y datos demo.
 - [x] Modelo ML propio con feedback loop y métricas de precisión/falsos positivos (`/api/v1/ml/modelo`, re-entrenamiento admin).
 - [x] Catálogo de marcas LATAM ampliado y actualizado (18 países y endpoints `/api/v1/marcas`).
 
+## Fase 2.7 — Endurecimiento para SaaS (completada)
+
+- [x] Autorización por propiedad: borrar reportes requiere ser admin o dueño; auditoría de borrado y moderación.
+- [x] Minimización de PII: feed autenticado solo muestra verificados/propios, enmascara teléfono/cuenta/descripción y oculta metadatos internos.
+- [x] Integridad de riesgo: el nivel/puntaje lo calcula siempre el servidor; se ignora `risk_level` del cliente.
+- [x] API Keys como principal de servicio con rol `service`; dejan de suplantar al primer usuario.
+- [x] ML sin `risk_score` del cliente, etiquetas humanas (excluye backfill) y holdout estratificado.
+- [x] Arranque sin DDL/backfill: el esquema se gestiona con Alembic; `tools/init_db.py` para bases nuevas.
+- [x] Creación de usuarios admin por JSON con rol validado y política de contraseña (12+ caracteres, letras y números).
+- [x] Gamificación no escribible por el cliente; reputación/insignias se derivan del servidor.
+- [x] `/docs` y `/openapi.json` desactivados por defecto en producción; rate limit detrás de proxy configurable.
+- [x] Límite de historial de escaneos y heurísticas con límites de palabra para reducir falsos positivos.
+- [ ] Verificación de correo y CAPTCHA (siguiente iteración de abuso; hoy hay rate limiting y política de contraseñas).
+
 ## Fase 3 — Sostenibilidad y certificaciones (6–12 meses)
 
 - [ ] Modelo de negocio definido (freemium B2C o B2B bancos/telcos).

@@ -1,5 +1,4 @@
-import json
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_usuario_actual
 from app.models.db import User
@@ -26,12 +25,9 @@ def update_gamification(
     usuario_actual: User = Depends(get_usuario_actual),
     db: Session = Depends(get_db),
 ):
-    if data.reputation is not None:
-        usuario_actual.reputation = data.reputation
-    if data.badges is not None:
-        usuario_actual.badges = data.badges
-    if data.streak is not None:
-        usuario_actual.streak = data.streak
+    # La reputación, insignias y racha son datos de integridad: no se aceptan
+    # desde el cliente. Solo se actualiza la fecha del último escaneo, que se
+    # usa de forma cosmética. La reputación real se calcula desde moderación.
     if data.last_scan_date is not None:
         usuario_actual.last_scan_date = data.last_scan_date
     db.commit()

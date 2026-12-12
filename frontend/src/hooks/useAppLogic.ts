@@ -436,15 +436,14 @@ export default function useAppLogic() {
     } catch { /* fallback a localStorage */ }
   }, [token, apiFetch, setGamification]);
 
-  const syncGamification = useCallback(async (rep: number, badgesList: string[], strk: number) => {
+  const syncGamification = useCallback(async () => {
     if (!token) return;
+    // La reputación/insignias/racha ya no se envían: el backend las calcula a
+    // partir de moderación. Solo sincronizamos la fecha cosmética de actividad.
     try {
       await apiFetch(`${API_BASE}/api/v1/gamification`, {
         method: "PUT",
         body: JSON.stringify({
-          reputation: rep,
-          badges: JSON.stringify(badgesList),
-          streak: strk,
           last_scan_date: new Date().toISOString().split("T")[0],
         }),
       });
@@ -456,7 +455,7 @@ export default function useAppLogic() {
   }, [token, fetchGamification]);
 
   useEffect(() => {
-    if (token) syncGamification(gamification.reputation, gamification.badges, gamification.streak || 0);
+    if (token) syncGamification();
   }, [gamification.reputation, gamification.badges, gamification.streak, token, syncGamification]);
 
   useEffect(() => {

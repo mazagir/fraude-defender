@@ -26,23 +26,39 @@ from app.core.observability import init_sentry  # noqa: E402
 init_sentry()
 
 # ─── Rate Limiter ─────────────────────────────────────────────────────────────
-# Usa la IP del cliente como clave de identificación.
-# Los límites son configurables via variable de entorno RATELIMIT_* en el futuro.
-limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
+from app.core.config import settings  # noqa: E402
+
+
+def _client_ip(request: Request) -> str:
+    """IP del cliente, respetando el proxy cuando está configurado.
+
+    Sin esto, detrás de Render todos los clientes comparten la IP del proxy y un
+    atacante podía agotar el límite global para todos. Nunca se confía en
+    X-Forwarded-For salvo que ``TRUST_PROXY_HEADERS`` esté activo.
+    """
+    if settings.TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip.strip()
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=_client_ip, default_limits=["200/minute"])
 
 # Importar infraestructura y base de datos
-from app.core.config import settings
-from app.core.database import engine, Base
-from app.core.security import hashear_password
-from app.models.db import FraudReport, User, ScanHistory, AuditLog
+from app.core.database import engine, Base  # noqa: E402
+from app.models.db import FraudReport, User, ScanHistory, AuditLog  # noqa: E402
 
 
 def _run_migrations() -> None:
-    """Migración automática de columnas nuevas al arrancar.
+    """Utilidad legacy de migración de columnas, usada solo por pruebas.
 
-    Es idempotente y acompaña a las migraciones de Alembic 0002/0003. Se mantiene
-    para que Render (que arranca la app sin ejecutar `alembic upgrade`) no intente
-    leer columnas inexistentes.
+    El arranque de la aplicación ya no la invoca: el esquema se gestiona con
+    Alembic (``alembic upgrade head``). Se conserva para compatibilidad con el
+    contrato de pruebas de backfill 2.3.
     """
     columnas_fraude = {
         "user_id": "INTEGER",
@@ -192,15 +208,18 @@ def _seed_super_admin() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Ciclo de vida de la aplicación: startup y shutdown."""
+    """Ciclo de vida de la aplicación: startup y shutdown.
+
+    El esquema lo administra Alembic. No se ejecuta DDL ni backfills en cada
+    arranque: en producción eso podía sorprender con cambios de datos y competir
+    con las migraciones versionadas. ``_run_migrations`` se conserva solo como
+    utilidad explícita/compatibilidad de pruebas, no se invoca aquí.
+    """
     # ── STARTUP ──────────────────────────────────────────────────────────────
     logger.info(f"Iniciando {settings.PROJECT_NAME} v{settings.VERSION} [{settings.ENVIRONMENT}]")
-    Base.metadata.create_all(bind=engine)
-    logger.info("Tablas de base de datos inicializadas.")
-    _run_migrations()
     _check_production_safety()
     _seed_super_admin()
-    logger.info("AgielShield listo para recibir peticiones.")
+    logger.info("AgielShield listo para recibir peticiones (esquema gestionado por Alembic).")
     yield
     # ── SHUTDOWN ─────────────────────────────────────────────────────────────
     logger.info("AgielShield detenido.")
@@ -230,7 +249,8 @@ AgielShield es una solución empresarial de ciberseguridad diseñada para:
 Basado en las recomendaciones del **OWASP Top 10** y el marco de ciberseguridad del **NIST**.
 """,
     docs_url=None,
-    redoc_url=None
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.DOCS_ENABLED else None,
 )
 
 # ─── Registrar Rate Limiter ───────────────────────────────────────────────────────
@@ -268,6 +288,11 @@ async def add_security_headers(request: Request, call_next):
 # ─── SWAGGER PERSONALIZADO ────────────────────────────────────────────────────
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html():
+    if not settings.DOCS_ENABLED:
+        return HTMLResponse(
+            "<h1>404</h1><p>Documentación deshabilitada en este entorno.</p>",
+            status_code=404,
+        )
     return get_swagger_ui_html(
         openapi_url=app.openapi_url,
         title=f"{settings.PROJECT_NAME} - API Docs",

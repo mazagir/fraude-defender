@@ -6,8 +6,8 @@ from sqlalchemy import func
 from typing import Optional
 from app.api.deps import get_db, verificar_super_admin
 from app.models.db import User, FraudReport, ScanHistory, AuditLog
-from app.models.schemas import UsuarioResponse, PaginatedResponse
-from app.services.auth import registrar_usuario
+from app.models.schemas import PaginatedResponse, UsuarioAdminCreate, UsuarioResponse
+from app.services.auth import registrar_usuario_admin
 
 logger = logging.getLogger("agielshield.admin")
 router = APIRouter()
@@ -126,18 +126,19 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depen
 
 
 @router.post("/users", status_code=201)
+@router.post("/usuarios", status_code=201)
 def create_user(
-    nombre: str, email: str, password: str, rol: str = "analista",
-    db: Session = Depends(get_db), admin: User = Depends(verificar_super_admin),
+    body: UsuarioAdminCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(verificar_super_admin),
 ):
-    from app.core.security import hashear_password
-    if db.query(User).filter(User.email == email).first():
-        raise HTTPException(400, "Email ya registrado")
-    u = User(nombre=nombre, email=email, hashed_password=hashear_password(password), rol=rol, es_activo=True)
-    db.add(u)
-    db.commit()
-    db.refresh(u)
-    _registrar_audit(db, admin.email, "CREATE_USER", "user", str(u.id), email)
+    """Crea un usuario desde el panel admin.
+
+    Las credenciales viajan en el cuerpo JSON (nunca en la query string, donde
+    quedarían en logs/proxies) y el rol se valida contra admin|analista.
+    """
+    u = registrar_usuario_admin(body, db)
+    _registrar_audit(db, admin.email, "CREATE_USER", "user", str(u.id), u.email)
     return {"ok": True, "user": {"id": u.id, "email": u.email, "rol": u.rol}}
 
 

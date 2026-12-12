@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Iterable, Optional
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -31,6 +32,7 @@ from app.services.risk_engine import (
     FRAUD_PATTERNS,
     IndicatorOfCompromise,
     RiskHeuristicEngine,
+    coincide_keyword,
 )
 
 FEATURE_NAMES = [
@@ -132,7 +134,7 @@ def extraer_features(reporte: Any) -> list[float]:
     texto = _normalizar_texto(descripcion)
     patrones = 0
     for regla in FRAUD_PATTERNS.values():
-        if any(keyword in texto for keyword in regla["keywords"]):
+        if any(coincide_keyword(texto, keyword) for keyword in regla["keywords"]):
             patrones += 1
 
     return [
@@ -224,19 +226,25 @@ def _matriz_confusion(probabilidades: list[float], y: list[int]) -> dict:
     }
 
 
+# El backfill histórico marcó reportes como "verified" sin revisión humana. No
+# son etiquetas válidas para entrenar: incluirlos contaminaría el modelo.
+ETIQUETAS_NO_HUMANAS = ("migracion_2.3",)
+
+
 def _etiquetas(db: Session) -> tuple[list[tuple[int, str]], list[FraudReport]]:
-    filas = (
-        db.query(FraudReport.id, FraudReport.status)
-        .filter(FraudReport.status.in_(["verified", "rejected"]))
-        .all()
-    )
-    pares = [(int(fila_id), str(estado)) for fila_id, estado in filas]
     reportes = (
         db.query(FraudReport)
-        .filter(FraudReport.status.in_(["verified", "rejected"]))
+        .filter(
+            FraudReport.status.in_(["verified", "rejected"]),
+            or_(
+                FraudReport.verified_by.is_(None),
+                FraudReport.verified_by.notin_(ETIQUETAS_NO_HUMANAS),
+            ),
+        )
         .order_by(FraudReport.id.asc())
         .all()
     )
+    pares = [(int(reporte.id), str(reporte.status)) for reporte in reportes]
     return pares, reportes
 
 
@@ -264,8 +272,20 @@ def _entrenar_desde_db(db: Session) -> dict:
     X = [extraer_features(reporte) for reporte in reportes]
     y = [1 if reporte.status == "verified" else 0 for reporte in reportes]
 
-    train_idx = [i for i, reporte in enumerate(reportes) if reporte.id % 5 != 0]
-    test_idx = [i for i, reporte in enumerate(reportes) if reporte.id % 5 == 0]
+    # Holdout estratificado determinista: garantiza que ambas clases estén
+    # representadas en entrenamiento y evaluación, incluso con datasets pequeños.
+    train_idx: list[int] = []
+    test_idx: list[int] = []
+    por_clase: dict[int, list[int]] = {0: [], 1: []}
+    for i, etiqueta in enumerate(y):
+        por_clase[etiqueta].append(i)
+    for indices in por_clase.values():
+        for posicion, i in enumerate(indices):
+            if len(indices) >= 2 and posicion % 5 == 4:
+                test_idx.append(i)
+            else:
+                train_idx.append(i)
+
     train_y = [y[i] for i in train_idx]
     test_y = [y[i] for i in test_idx]
     holdout_valido = (

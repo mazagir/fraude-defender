@@ -1,8 +1,6 @@
 """Endpoints del modelo ML propio y su feedback loop (Fase 2.6)."""
 from __future__ import annotations
 
-from typing import Optional
-
 from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -22,7 +20,8 @@ router = APIRouter()
 class PrediccionRequest(BaseModel):
     tipo: str = Field(default="url", max_length=30)
     contenido: str = Field(min_length=1, max_length=2000)
-    risk_score: Optional[int] = Field(default=None, ge=0, le=100)
+    # ``risk_score`` ya no se acepta desde el cliente: el servidor calcula el
+    # puntaje heurístico y el modelo no puede ser manipulado enviando 100.
 
 
 @router.get("/modelo", status_code=status.HTTP_200_OK)
@@ -49,5 +48,4 @@ def predecir(request: Request, body: PrediccionRequest, db: Session = Depends(ge
         db,
         tipo=body.tipo,
         contenido=body.contenido,
-        risk_score=body.risk_score,
     )

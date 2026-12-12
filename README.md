@@ -151,10 +151,16 @@ JWT_SECRET_KEY=cambia-esta-clave-por-una-larga-y-aleatoria
 Siembra datos de ejemplo y arranca la API:
 
 ```bash
+# Solo para una base local nueva: crea tablas y marca el baseline de Alembic.
+python tools/init_db.py
 python tools/seed_demo.py --dry-run
 python tools/seed_demo.py
 uvicorn app.main:app --reload --port 8000
 ```
+
+> En producción el esquema se actualiza únicamente con migraciones Alembic
+> revisadas (`alembic upgrade head`); no ejecutes `init_db.py` ni el baseline
+> contra la base productiva.
 
 Comprueba:
 

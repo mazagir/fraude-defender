@@ -3,11 +3,13 @@ from typing import Optional, List, Literal
 from datetime import datetime
 
 class FraudReportCreate(BaseModel):
-    phone_number: Optional[str] = None
-    bank_account: Optional[str] = None
-    domain: Optional[str] = None
-    description: str
-    risk_level: Optional[str] = None
+    phone_number: Optional[str] = Field(default=None, max_length=40)
+    bank_account: Optional[str] = Field(default=None, max_length=80)
+    domain: Optional[str] = Field(default=None, max_length=253)
+    description: str = Field(..., min_length=1, max_length=2000)
+    # ``risk_level`` ya no se acepta desde el cliente: el motor heurístico es la
+    # única fuente de verdad. Pydantic ignora campos extra por compatibilidad
+    # con clientes antiguos que todavía lo envían.
 
 class FraudReportResponse(BaseModel):
     id: int
@@ -56,7 +58,7 @@ class ReportStatsResponse(BaseModel):
 class UsuarioCreate(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
-    password: str = Field(..., min_length=8, max_length=128)
+    password: str = Field(..., min_length=12, max_length=128)
 
     @validator("email")
     def dominio_email_permitido(cls, v):
@@ -64,6 +66,12 @@ class UsuarioCreate(BaseModel):
         dominio = v.split("@")[-1] if "@" in v else ""
         if dominio not in dominios_permitidos:
             raise ValueError("Dominio de correo no permitido. Usa Gmail, Outlook, Hotmail o Yahoo.")
+        return v
+
+    @validator("password")
+    def password_con_letras_y_numeros(cls, v):
+        if not any(c.isalpha() for c in v) or not any(c.isdigit() for c in v):
+            raise ValueError("La contraseña debe incluir al menos una letra y un número.")
         return v
 
 class UsuarioAdminCreate(UsuarioCreate):
@@ -119,8 +127,8 @@ class TokenMFARequired(BaseModel):
     partial_token: str
 
 class AnalysisRequest(BaseModel):
-    tipo: str
-    contenido: str
+    tipo: str = Field(..., max_length=30)
+    contenido: str = Field(..., min_length=1, max_length=2000)
 
 class DomainVerdict(BaseModel):
     es_real: Optional[bool] = None
@@ -141,10 +149,10 @@ class AnalysisResponse(BaseModel):
     veredicto_dominio: Optional[DomainVerdict] = None
 
 class ScanHistoryCreate(BaseModel):
-    scan_type: str
-    content: str
+    scan_type: str = Field(..., max_length=30)
+    content: str = Field(..., min_length=1, max_length=5000)
     score: int
-    level: str
+    level: str = Field(..., max_length=20)
     explanation: Optional[str] = None
     recommendations: Optional[str] = None
     indicators: Optional[str] = None

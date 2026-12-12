@@ -39,7 +39,9 @@ def _load_api_keys(environment: str) -> list[str]:
         )
         sys.exit(1)
 
-    return ["aegis_dev_api_key_2026"]
+    # Sin clave por defecto: una API key conocida en el código es una puerta
+    # trasera para cualquier despliegue que olvide configurarla.
+    return []
 
 
 class Settings:
@@ -48,6 +50,13 @@ class Settings:
     API_V1_STR: str = "/api/v1"
 
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+
+    # Render (y la mayoría de PaaS) terminan TLS en un proxy: la IP real llega en
+    # X-Forwarded-For. Solo se confía en esa cabecera cuando el despliegue está
+    # detrás de un proxy controlado; en local se usa la IP de la conexión.
+    TRUST_PROXY_HEADERS: bool = _env_bool(
+        "TRUST_PROXY_HEADERS", "true" if os.getenv("ENVIRONMENT", "development") == "production" else "false"
+    )
 
     SECRET_KEY: str = _require_env("JWT_SECRET_KEY")
     ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
@@ -58,6 +67,7 @@ class Settings:
     SUPABASE_DATABASE_URL: str | None = os.getenv("SUPABASE_DATABASE_URL")
     NEON_DATABASE_URL: str | None = os.getenv("NEON_DATABASE_URL")
     GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
 
     # ── Integraciones de threat intelligence (Fase 2.4) ──────────────────
     # Todas son opcionales: sin clave el proveedor queda "not_configured" y
@@ -76,6 +86,15 @@ class Settings:
     # ── Modelo ML propio (Fase 2.6) ──────────────────────────────────────
     ML_MIN_LABELS: int = int(os.getenv("ML_MIN_LABELS", "10"))
     ML_CACHE_TTL_SECONDS: int = int(os.getenv("ML_CACHE_TTL_SECONDS", "60"))
+
+    # ── Límites operativos ───────────────────────────────────────────────
+    MAX_SCAN_HISTORY_PER_USER: int = int(os.getenv("MAX_SCAN_HISTORY_PER_USER", "200"))
+
+    # Swagger/OpenAPI se apaga por defecto en producción para no exponer el
+    # contrato completo a Internet. Se puede reactivar con DOCS_ENABLED=true.
+    DOCS_ENABLED: bool = _env_bool(
+        "DOCS_ENABLED", "false" if ENVIRONMENT == "production" else "true"
+    )
 
     API_KEYS: list[str] = _load_api_keys(ENVIRONMENT)
 

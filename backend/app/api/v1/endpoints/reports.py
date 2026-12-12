@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.api.deps import (
+    Principal,
     get_db,
     get_usuario_actual,
     get_usuario_opcional,
@@ -30,7 +31,8 @@ from app.services.reports import (
     moderar_reporte as service_moderar,
     estadisticas_usuario as service_estadisticas,
     registrar_ejecucion_contramedida as service_registrar_contramedida,
-    obtener_telemetria_defensa as service_obtener_telemetria
+    obtener_telemetria_defensa as service_obtener_telemetria,
+    serializar_reporte,
 )
 from app.main import limiter
 
@@ -44,15 +46,25 @@ def listar_reportes(
     page: int = Query(default=1, ge=1, le=500),
     page_size: int = Query(default=50, ge=1, le=200),
     estado: Optional[str] = Query(default=None, pattern="^(pending|verified|rejected)$"),
-    db: Session = Depends(get_db), 
-    _: User = Depends(obtener_autenticacion_dual)
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(obtener_autenticacion_dual),
 ):
     """
     Lista paginada de reportes de fraude en orden cronológico descendente.
-    Soporta autenticación por token JWT o API Key de integración (X-API-KEY).
-    Permite filtrar por estado de moderación con ?estado=pending|verified|rejected.
+    Soporta autenticación por JWT o API Key (X-API-KEY).
+
+    Un administrador ve todos los reportes con PII completa. Un usuario normal
+    ve los verificados y los propios; la PII se enmascara salvo en sus propios
+    reportes. Una API Key de servicio solo ve el feed verificado y enmascarado.
     """
-    return service_listar(db, page=page, page_size=page_size, estado=estado)
+    return service_listar(
+        db,
+        page=page,
+        page_size=page_size,
+        estado=estado,
+        viewer_id=principal.id,
+        viewer_es_admin=principal.es_admin,
+    )
 
 @router.get("/mi-reputacion", response_model=ReportStatsResponse, status_code=status.HTTP_200_OK)
 def mi_reputacion(
@@ -90,23 +102,30 @@ def crear_reporte(
     Registra un nuevo indicador de compromiso (IoC) y calcula el riesgo automáticamente.
     Si hay sesión válida, el reporte queda asociado al usuario para reputación.
     Rate limit: 30/min.
+
+    La respuesta solo incluye PII sin enmascarar cuando el reporte pertenece al
+    usuario autenticado. Si el IoC ya existía y pertenece a otra persona, se
+    devuelve enmascarado para no filtrar datos de terceros.
     """
-    return service_crear(reporte_in, db, user_id=usuario.id if usuario else None)
+    reporte = service_crear(reporte_in, db, user_id=usuario.id if usuario else None)
+    incluir_pii = bool(usuario and reporte.user_id == usuario.id)
+    return serializar_reporte(reporte, incluir_pii=incluir_pii)
 
 @router.delete("/{reporte_id}", status_code=status.HTTP_204_NO_CONTENT)
 @limiter.limit("30/minute")
 def eliminar_reporte(
     request: Request,
-    reporte_id: int, 
-    db: Session = Depends(get_db), 
-    _: User = Depends(obtener_autenticacion_dual)
+    reporte_id: int,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(obtener_autenticacion_dual),
 ):
     """
     Elimina un reporte de fraude por su ID de base de datos.
-    Rate limit: 30/min para prevenir abuso.
-    Soporta autenticación dual.
+
+    Requiere ser administrador o el dueño del reporte. Las API Keys de servicio
+    no pueden borrar reportes. Rate limit: 30/min.
     """
-    service_eliminar(reporte_id, db)
+    service_eliminar(reporte_id, db, actor=principal)
 
 @router.post("/contramedida", status_code=status.HTTP_201_CREATED)
 def registrar_ejecucion_contramedida():
@@ -131,9 +150,11 @@ def crear_reporte_publico(
 ):
     """
     Endpoint público para reportar fraudes sin autenticación.
-    Rate limit: 10/min por IP.
+    Rate limit: 10/min por IP. La respuesta siempre enmascara la PII, incluso
+    cuando el IoC ya existía (evita filtrar datos de otros reportantes).
     """
-    return service_crear(reporte_in, db)
+    reporte = service_crear(reporte_in, db)
+    return serializar_reporte(reporte, incluir_pii=False)
 
 @router.get("/publico/listar", status_code=status.HTTP_200_OK)
 def listar_reportes_publicos(

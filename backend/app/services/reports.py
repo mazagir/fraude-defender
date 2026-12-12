@@ -3,16 +3,21 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 # Importaciones de infraestructura y base de datos
-from app.models.db import FraudReport
+from app.models.db import AuditLog, FraudReport
 from app.models.schemas import FraudReportCreate
 from app.services.risk_engine import analizar_riesgo
 from app.services.event_bus import event_bus, build_event
-from app.services.masking import enmascarar_reporte_publico
+from app.services.masking import (
+    enmascarar_cuenta,
+    enmascarar_reporte_publico,
+    enmascarar_telefono,
+    enmascarar_texto,
+)
 from app.services.antispam import validar_antispam
 from app.services.dedup import buscar_duplicado, hash_de_reporte, registrar_duplicado
 
@@ -27,6 +32,48 @@ contador_contramedidas = {"ejecuciones_totales": 0}
 
 
 
+def serializar_reporte(reporte: FraudReport, *, incluir_pii: bool) -> dict:
+    """Serializa un reporte aplicando minimización de datos personales.
+
+    ``incluir_pii`` solo debe ser True para administradores o para el dueño del
+    reporte. El resto de consumidores recibe teléfono/cuenta enmascarados y no
+    ve metadatos internos de moderación ni el identificador del autor.
+    """
+    data = {
+        "id": reporte.id,
+        "domain": reporte.domain,
+        "description": reporte.description,
+        "risk_level": reporte.risk_level,
+        "risk_score": reporte.risk_score,
+        "malicious_indicators": reporte.malicious_indicators,
+        "status": reporte.status,
+        "source": reporte.source,
+        "report_count": reporte.report_count or 1,
+        "last_reported_at": reporte.last_reported_at,
+        "verified_at": reporte.verified_at,
+        "created_at": reporte.created_at,
+    }
+    if incluir_pii:
+        data.update(
+            {
+                "phone_number": reporte.phone_number,
+                "bank_account": reporte.bank_account,
+                "user_id": reporte.user_id,
+                "verified_by": reporte.verified_by,
+                "moderation_note": reporte.moderation_note,
+            }
+        )
+    else:
+        data.update(
+            {
+                "phone_number": enmascarar_telefono(reporte.phone_number),
+                "bank_account": enmascarar_cuenta(reporte.bank_account),
+                "description": enmascarar_texto(reporte.description),
+            }
+        )
+    return data
+
+
 # ─── SERVICIO: OBTENER TODOS LOS REPORTES ───────────────────────────────────
 def listar_reportes(
     db: Session,
@@ -34,23 +81,44 @@ def listar_reportes(
     page_size: int = 50,
     anonimizado: bool = False,
     estado: Optional[str] = None,
+    viewer_id: Optional[int] = None,
+    viewer_es_admin: bool = False,
 ) -> dict:
     """Obtiene reportes paginados ordenados del más reciente al más antiguo.
 
-    anonimizado=True aplica enmascarado de PII (teléfonos/cuentas) para
-    consumidores públicos conforme a minimización de datos personales.
+    anonimizado=True aplica enmascarado de PII para consumidores públicos y
+    limita el feed a reportes verificados. Un usuario autenticado no admin solo
+    ve reportes verificados y los propios (enmascarados salvo que sea el dueño).
     estado filtra por estado de moderación ("pending", "verified", "rejected").
     """
-    query = db.query(FraudReport).order_by(FraudReport.created_at.desc())
+    query = db.query(FraudReport)
+    if anonimizado:
+        query = query.filter(FraudReport.status == "verified")
+    elif not viewer_es_admin:
+        condiciones = [FraudReport.status == "verified"]
+        if viewer_id:
+            condiciones.append(FraudReport.user_id == viewer_id)
+        query = query.filter(or_(*condiciones))
     if estado:
         query = query.filter(FraudReport.status == estado)
+    query = query.order_by(FraudReport.created_at.desc())
+
     total = query.count()
     pages = max(1, (total + page_size - 1) // page_size)
     items = query.offset((page - 1) * page_size).limit(page_size).all()
     if anonimizado:
-        items = [enmascarar_reporte_publico(r) for r in items]
+        serializados = [enmascarar_reporte_publico(r) for r in items]
+    else:
+        serializados = [
+            serializar_reporte(
+                r,
+                incluir_pii=viewer_es_admin
+                or (viewer_id is not None and r.user_id == viewer_id),
+            )
+            for r in items
+        ]
     return {
-        "items": items,
+        "items": serializados,
         "total": total,
         "page": page,
         "page_size": page_size,
@@ -100,7 +168,9 @@ def crear_reporte(
         description=reporte_in.description
     )
 
-    risk_level = reporte_in.risk_level if reporte_in.risk_level else level
+    # El nivel siempre lo calcula el servidor. El cliente no puede degradar ni
+    # elevar un reporte enviando ``risk_level``.
+    risk_level = level
 
     nuevo_reporte = FraudReport(
         phone_number=reporte_in.phone_number,
@@ -149,16 +219,54 @@ def crear_reporte(
 
 
 # ─── SERVICIO: ELIMINAR UN REPORTE ───────────────────────────────────────
-def eliminar_reporte(reporte_id: int, db: Session) -> None:
-    """Elimina un reporte por su ID. Lanza 404 si no existe."""
+def eliminar_reporte(reporte_id: int, db: Session, actor=None) -> None:
+    """Elimina un reporte solo si el actor es admin o su dueño.
+
+    Antes cualquier usuario autenticado (o una API Key) podía borrar reportes de
+    terceros. Ahora se aplica control de propiedad y se deja traza de auditoría.
+    """
     reporte = db.query(FraudReport).filter(FraudReport.id == reporte_id).first()
     if not reporte:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Reporte no encontrado en la plataforma."
         )
+
+    actor_id = getattr(actor, "id", None)
+    actor_rol = getattr(actor, "rol", None)
+    actor_email = getattr(actor, "email", "desconocido")
+    es_admin = actor_rol in ("admin", "super_admin")
+    es_dueno = actor_id not in (None, 0) and reporte.user_id == actor_id
+    if not (es_admin or es_dueno):
+        logger.warning(
+            "[BORRADO_DENEGADO] actor=%s rol=%s reporte=%s dueño=%s",
+            actor_email,
+            actor_rol,
+            reporte.id,
+            reporte.user_id,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No autorizado para eliminar este reporte.",
+        )
+
+    reporte_id_borrado = reporte.id
     db.delete(reporte)
     db.commit()
+    try:
+        db.add(
+            AuditLog(
+                admin_email=actor_email,
+                action="DELETE_REPORT",
+                target_type="report",
+                target_id=str(reporte_id_borrado),
+                detail="admin" if es_admin else "owner",
+            )
+        )
+        db.commit()
+    except Exception:  # noqa: BLE001 - el borrado ya quedó persistido
+        db.rollback()
+        logger.warning("No se pudo registrar auditoría de borrado del reporte %s", reporte_id_borrado)
 
 
 
@@ -195,6 +303,19 @@ def moderar_reporte(
     db.add(reporte)
     db.commit()
     db.refresh(reporte)
+    try:
+        db.add(
+            AuditLog(
+                admin_email=moderador_email,
+                action="MODERATE_REPORT",
+                target_type="report",
+                target_id=str(reporte.id),
+                detail=estado,
+            )
+        )
+        db.commit()
+    except Exception:  # noqa: BLE001 - la moderación ya quedó persistida
+        db.rollback()
     logger.info(
         "Reporte %s moderado como %s por %s",
         reporte.id,

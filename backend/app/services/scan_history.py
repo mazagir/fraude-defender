@@ -2,6 +2,7 @@ import json
 import logging
 from typing import List
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.models.db import ScanHistory
 from app.models.schemas import ScanHistoryCreate
 
@@ -38,6 +39,26 @@ def guardar_scan(user_id, scan_in: ScanHistoryCreate, db: Session) -> ScanHistor
     db.add(registro)
     db.commit()
     db.refresh(registro)
+
+    # Evitar crecimiento sin límite del historial (especialmente en /analizar,
+    # donde user_id es None y todos los escaneos anónimos comparten cubo).
+    limite = max(10, int(settings.MAX_SCAN_HISTORY_PER_USER))
+    ids_excedentes = [
+        fila[0]
+        for fila in (
+            db.query(ScanHistory.id)
+            .filter(ScanHistory.user_id == user_id)
+            .order_by(ScanHistory.created_at.desc(), ScanHistory.id.desc())
+            .offset(limite)
+            .all()
+        )
+    ]
+    if ids_excedentes:
+        db.query(ScanHistory).filter(ScanHistory.id.in_(ids_excedentes)).delete(
+            synchronize_session=False
+        )
+        db.commit()
+
     logger.info(f"[SCAN_GUARDADO] user_id={user_id} tipo={scan_in.scan_type} score={scan_in.score}")
     return registro
 

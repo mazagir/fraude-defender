@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from app.api.deps import obtener_autenticacion_dual
@@ -45,7 +45,12 @@ async def enriquecer_indicador(request: Request, body: EnriquecerRequest):
 @router.post("/apwg/ingest", status_code=status.HTTP_201_CREATED)
 def ingestar_feed_apwg(
     body: ApwgIngestRequest,
-    _=Depends(obtener_autenticacion_dual),
+    principal=Depends(obtener_autenticacion_dual),
 ):
-    """Recibe indicadores de un colector APWG autenticado (JWT o X-API-KEY)."""
+    """Recibe indicadores de un colector APWG autenticado (solo servicio/admin)."""
+    if not (principal.is_service_account or principal.es_admin):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo una API Key de servicio o un administrador puede ingerir feeds APWG.",
+        )
     return ingestar_indicadores_apwg(body.indicators)

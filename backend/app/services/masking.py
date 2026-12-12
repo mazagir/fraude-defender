@@ -29,6 +29,26 @@ def enmascarar_cuenta(valor: str | None) -> str | None:
     return re.sub(r"\d{3,}", _reemplazar, valor)
 
 
+def enmascarar_texto(texto: str | None) -> str | None:
+    """Oculta secuencias numéricas largas dentro de texto libre.
+
+    Las descripciones pueden contener teléfonos/cuentas escritos por el
+    reportante. En vistas públicas o de terceros se enmascaran los tramos de 7+
+    dígitos, conservando prefijo/sufijo para mantener legibilidad.
+    """
+    if not texto:
+        return texto
+
+    def _reemplazar(match: re.Match[str]) -> str:
+        digitos = match.group(0)
+        if len(digitos) <= 6:
+            return digitos
+        visibles = 2
+        return f"{digitos[:visibles]}{'*' * (len(digitos) - visibles - 2)}{digitos[-2:]}"
+
+    return re.sub(r"(?<!\d)\d{7,}(?!\d)", _reemplazar, texto)
+
+
 def enmascarar_reporte_publico(reporte: FraudReport) -> dict[str, Any]:
     """Copia anonimizada del reporte para endpoints públicos (minimización de datos personales)."""
     return {
@@ -36,7 +56,7 @@ def enmascarar_reporte_publico(reporte: FraudReport) -> dict[str, Any]:
         "phone_number": enmascarar_telefono(reporte.phone_number),
         "bank_account": enmascarar_cuenta(reporte.bank_account),
         "domain": reporte.domain,
-        "description": reporte.description,
+        "description": enmascarar_texto(reporte.description),
         "risk_level": reporte.risk_level,
         "risk_score": reporte.risk_score,
         "malicious_indicators": reporte.malicious_indicators,
